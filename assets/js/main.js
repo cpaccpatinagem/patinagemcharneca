@@ -983,106 +983,134 @@
 
   /* ------------------------------------------------------------------
      13. Céu de pó dourado
-     Pontos a cair devagar e a cintilar atrás da secção, no mesmo tom
+     Pontos a cair devagar e a cintilar atrás de cada secção, no mesmo tom
      dourado do resto da página. Decorativo: não arranca com
-     prefers-reduced-motion e pára quando a secção sai do ecrã.
+     prefers-reduced-motion. Um só ciclo de animação serve todas as
+     secções, e só pinta as que estão à vista.
      ------------------------------------------------------------------ */
   function initCeu() {
-    $$("[data-ceu]").forEach(function (canvas) {
-      if (reduceMotion) return;
-      var secao = canvas.parentElement;
-      var ctx = canvas.getContext && canvas.getContext("2d");
-      if (!ctx) return;
+    if (reduceMotion) return;
+    var alvos = $$(".section");
+    if (!alvos.length) return;
 
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      var l = 0, a = 0, pontos = [], raf = null, t = 0;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var ceus = [];
+    var raf = null, t = 0, anterior = 0;
 
-      // Densidade pela área, com teto para não pesar em ecrãs grandes.
-      function semear() {
-        var n = Math.min(260, Math.round((l * a) / 5200));
-        pontos = [];
-        for (var i = 0; i < n; i++) {
-          pontos.push({
-            x: Math.random() * l,
-            y: Math.random() * a,
-            r: 0.5 + Math.random() * 1.5,
-            vy: 4 + Math.random() * 14,          // px por segundo
-            deriva: (Math.random() - 0.5) * 6,   // oscilação lateral
-            fase: Math.random() * Math.PI * 2,
-            ritmo: 0.6 + Math.random() * 1.8,    // velocidade do cintilar
-            base: 0.22 + Math.random() * 0.5
-          });
-        }
+    function semear(c) {
+      var n = Math.min(170, Math.round((c.l * c.a) / 6400));
+      c.pontos = [];
+      for (var i = 0; i < n; i++) {
+        c.pontos.push({
+          x: Math.random() * c.l,
+          y: Math.random() * c.a,
+          r: 0.5 + Math.random() * 1.5,
+          vy: 4 + Math.random() * 14,          // px por segundo
+          deriva: (Math.random() - 0.5) * 6,   // oscilação lateral
+          fase: Math.random() * Math.PI * 2,
+          ritmo: 0.6 + Math.random() * 1.8,    // velocidade do cintilar
+          base: 0.22 + Math.random() * 0.5
+        });
       }
+    }
 
-      function medir() {
-        var r = canvas.getBoundingClientRect();
-        l = r.width; a = r.height;
-        canvas.width = Math.round(l * dpr);
-        canvas.height = Math.round(a * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        semear();
-      }
+    function medir(c) {
+      var r = c.el.getBoundingClientRect();
+      c.l = r.width; c.a = r.height;
+      if (!c.l || !c.a) return;
+      c.el.width = Math.round(c.l * dpr);
+      c.el.height = Math.round(c.a * dpr);
+      c.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      semear(c);
+    }
 
-      var anterior = 0;
-      function pintar(agora) {
-        var dt = anterior ? Math.min((agora - anterior) / 1000, 0.05) : 0.016;
-        anterior = agora;
-        t += dt;
-        ctx.clearRect(0, 0, l, a);
-        for (var i = 0; i < pontos.length; i++) {
-          var p = pontos[i];
-          p.y += p.vy * dt;
-          if (p.y - p.r > a) { p.y = -p.r; p.x = Math.random() * l; }
-          var x = p.x + Math.sin(t * 0.5 + p.fase) * p.deriva;
-          var o = p.base * (0.45 + 0.55 * Math.sin(t * p.ritmo + p.fase));
-          if (o <= 0.01) continue;
+    function pintarUm(c, dt) {
+      var ctx = c.ctx;
+      ctx.clearRect(0, 0, c.l, c.a);
+      for (var i = 0; i < c.pontos.length; i++) {
+        var p = c.pontos[i];
+        p.y += p.vy * dt;
+        if (p.y - p.r > c.a) { p.y = -p.r; p.x = Math.random() * c.l; }
+        var x = p.x + Math.sin(t * 0.5 + p.fase) * p.deriva;
+        var o = p.base * (0.45 + 0.55 * Math.sin(t * p.ritmo + p.fase));
+        if (o <= 0.01) continue;
+        ctx.beginPath();
+        ctx.arc(x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(227, 197, 103, " + o.toFixed(3) + ")";
+        ctx.fill();
+        // Halo só nos maiores, para o brilho não custar a cada ponto.
+        if (p.r > 1.4) {
           ctx.beginPath();
-          ctx.arc(x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(227, 197, 103, " + o.toFixed(3) + ")";
+          ctx.arc(x, p.y, p.r * 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(201, 162, 39, " + (o * 0.12).toFixed(3) + ")";
           ctx.fill();
-          // Halo só nos maiores, para o brilho não custar a cada ponto.
-          if (p.r > 1.4) {
-            ctx.beginPath();
-            ctx.arc(x, p.y, p.r * 3.2, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(201, 162, 39, " + (o * 0.12).toFixed(3) + ")";
-            ctx.fill();
-          }
         }
-        raf = requestAnimationFrame(pintar);
       }
+    }
 
-      function arrancar() {
-        if (raf) return;
-        anterior = 0;
-        raf = requestAnimationFrame(pintar);
+    function pintar(agora) {
+      var dt = anterior ? Math.min((agora - anterior) / 1000, 0.05) : 0.016;
+      anterior = agora;
+      t += dt;
+      var vivos = 0;
+      for (var i = 0; i < ceus.length; i++) {
+        if (!ceus[i].visivel || !ceus[i].l) continue;
+        vivos++;
+        pintarUm(ceus[i], dt);
       }
-      function parar() {
-        if (raf) cancelAnimationFrame(raf);
-        raf = null;
-      }
+      if (!vivos) { raf = null; return; }
+      raf = requestAnimationFrame(pintar);
+    }
 
-      medir();
-      canvas.classList.add("is-live");
+    function arrancar() {
+      if (raf || document.hidden) return;
+      anterior = 0;
+      raf = requestAnimationFrame(pintar);
+    }
+    function parar() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = null;
+    }
 
-      var redim = null;
-      window.addEventListener("resize", function () {
-        clearTimeout(redim);
-        redim = setTimeout(medir, 200);
-      }, { passive: true });
-
-      document.addEventListener("visibilitychange", function () {
-        document.hidden ? parar() : arrancar();
-      });
-
-      if ("IntersectionObserver" in window) {
-        new IntersectionObserver(function (entradas) {
-          entradas.forEach(function (en) { en.isIntersecting ? arrancar() : parar(); });
-        }, { threshold: 0 }).observe(secao);
-      } else {
-        arrancar();
-      }
+    alvos.forEach(function (secao) {
+      var el = document.createElement("canvas");
+      el.className = "ceu";
+      el.setAttribute("aria-hidden", "true");
+      var ctx = el.getContext && el.getContext("2d");
+      if (!ctx) return;
+      secao.classList.add("tem-ceu");
+      secao.insertBefore(el, secao.firstChild);
+      var c = { el: el, ctx: ctx, secao: secao, l: 0, a: 0, pontos: [], visivel: false };
+      medir(c);
+      el.classList.add("is-live");
+      ceus.push(c);
     });
+    if (!ceus.length) return;
+
+    var redim = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(redim);
+      redim = setTimeout(function () { ceus.forEach(medir); }, 200);
+    }, { passive: true });
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { parar(); } else { arrancar(); }
+    });
+
+    if ("IntersectionObserver" in window) {
+      var obs = new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (en) {
+          for (var i = 0; i < ceus.length; i++) {
+            if (ceus[i].secao === en.target) { ceus[i].visivel = en.isIntersecting; break; }
+          }
+        });
+        arrancar();
+      }, { threshold: 0 });
+      ceus.forEach(function (c) { obs.observe(c.secao); });
+    } else {
+      ceus.forEach(function (c) { c.visivel = true; });
+      arrancar();
+    }
   }
 
   /* ------------------------------------------------------------------

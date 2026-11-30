@@ -1926,10 +1926,12 @@ p { text-wrap: pretty; }
    Painel com o percurso do clube, época a época: indicadores da época
    escolhida, barras da pontuação e a trajetória das quatro épocas.
    -------------------------------------------------------------------------- */
-/* Céu de pó dourado: pontos a cair devagar e a cintilar, atrás do conteúdo.
-   O canvas é decorativo e só arranca se o visitante não pedir menos movimento. */
-.section--ceu { position: relative; overflow: hidden; isolation: isolate; }
-.section--ceu > .wrap { position: relative; z-index: 1; }
+/* Céu de pó dourado: pontos a cair devagar e a cintilar, atrás do conteúdo
+   de cada secção. Os canvas são criados pelo JS, que não os põe se o
+   visitante pedir menos movimento. */
+/* O canvas ocupa exatamente a caixa da secção, por isso não é preciso cortar
+   nada: só levantar o conteúdo para cima dele. */
+.tem-ceu > *:not(.ceu) { position: relative; z-index: 1; }
 .ceu {
   position: absolute; inset: 0; z-index: 0;
   width: 100%; height: 100%;
