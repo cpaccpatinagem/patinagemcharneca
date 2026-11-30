@@ -733,7 +733,6 @@
     if (!raiz) return;
 
     var EPOCAS = [
-      { ano: 2023, clubes: 102, pos: 32, pts: 166.63, decimo: 210.26 },
       { ano: 2024, clubes: 114, pos: 34, pts: 195.31, decimo: 252.37 },
       { ano: 2025, clubes: 69,  pos: 21, pts: 194.74, decimo: 248.23 },
       { ano: 2026, clubes: 82,  pos: 11, pts: 242.03, decimo: 243.40 }
