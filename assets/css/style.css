@@ -21,6 +21,10 @@
   --c-gold-600: #A8851B;  /* profundo */
   --c-gold-glow: rgba(201, 162, 39, 0.28);
 
+  /* --- Subida e descida (deltas da Taça de Portugal) --- */
+  --c-sobe: #7BD3A8;
+  --c-desce: #E39A8E;
+
   /* --- Neutros --- */
   --c-paper: #F4F2EC;
   --c-paper-dim: rgba(244, 242, 236, 0.70);
@@ -1918,7 +1922,160 @@ p { text-wrap: pretty; }
 }
 
 /* --------------------------------------------------------------------------
-   18. ACESSIBILIDADE — MOVIMENTO REDUZIDO
+   18. EVOLUÇÃO NA TAÇA DE PORTUGAL
+   Quadro por época com as barras a transformarem-se de uma época para a
+   outra. Sem JavaScript fica a época mais recente, estática, que é o que
+   está escrito no HTML.
+   -------------------------------------------------------------------------- */
+.evo { display: grid; gap: clamp(1.25rem, 3vw, 1.75rem); }
+
+.evo__bar-topo {
+  display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap;
+}
+.evo__anos {
+  display: none; gap: 4px; padding: 4px;
+  border: 1px solid var(--c-hairline); border-radius: var(--radius);
+  background: rgba(6, 13, 26, 0.45);
+}
+.evo.is-live .evo__anos { display: flex; }
+.evo__ano {
+  font-family: var(--f-display); font-weight: 600; font-size: var(--fs-small);
+  letter-spacing: 0.06em; font-variant-numeric: tabular-nums;
+  color: var(--c-paper-faint); padding: 0.5em 1.2em; border-radius: 2px;
+  transition: color 320ms var(--ease-soft), background-color 320ms var(--ease-soft);
+}
+.evo__ano:hover { color: var(--c-paper); }
+.evo__ano[aria-selected="true"] {
+  background: var(--g-gold); color: var(--c-ink-900); font-weight: 700;
+  box-shadow: 0 4px 22px -8px var(--c-gold-glow);
+}
+.evo__play {
+  font-size: var(--fs-eyebrow); font-weight: 500; letter-spacing: 0.13em;
+  text-transform: uppercase; color: var(--c-paper-dim);
+  border: 1px solid var(--c-hairline-soft); border-radius: var(--radius);
+  padding: 0.6em 1.3em;
+  transition: color 320ms var(--ease-soft), border-color 320ms var(--ease-soft);
+}
+.evo__play:hover { color: var(--c-gold-400); border-color: var(--c-hairline); }
+
+/* indicadores */
+.evo__kpis {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin: 0;
+  background: var(--c-hairline-soft);
+  border: 1px solid var(--c-hairline-soft); border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.evo__kpi { background: var(--c-ink-700); padding: var(--sp-2) var(--sp-3) 0.9rem; min-width: 0; }
+.evo__kpi dt {
+  font-size: var(--fs-eyebrow); font-weight: 500; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--c-paper-faint);
+}
+.evo__kpi dd {
+  margin: 0.5rem 0 0; font-family: var(--f-display); font-weight: 700;
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2rem); line-height: 1;
+  letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+}
+.evo__kpi dd small { font-size: 0.5em; font-weight: 500; color: var(--c-paper-faint); font-family: var(--f-body); }
+.evo__delta { display: block; margin-top: 0.45rem; font-size: var(--fs-small); font-weight: 500; }
+.evo__delta--sobe { color: var(--c-sobe); }
+.evo__delta--desce { color: var(--c-desce); }
+.evo__delta--igual { color: var(--c-paper-faint); }
+
+/* quadro */
+.evo__quadro {
+  background: var(--g-surface);
+  border: 1px solid var(--c-hairline-soft); border-radius: var(--radius-lg);
+  padding: var(--sp-3) var(--sp-3) var(--sp-2);
+}
+.evo__cabeca {
+  display: flex; justify-content: space-between; gap: var(--sp-2);
+  font-size: var(--fs-eyebrow); font-weight: 500; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--c-paper-faint);
+  padding-bottom: 0.8rem; border-bottom: 1px solid var(--c-hairline);
+}
+.evo__linha {
+  display: grid; grid-template-columns: 2rem 3.4rem 4.5rem 1fr; align-items: center;
+  gap: 0.7rem; padding: 0.45rem 0.6rem; margin: 1px -0.6rem;
+  border-radius: var(--radius);
+}
+
+/* Variação de lugar face à edição anterior. Só se conhece a posição dos
+   clubes que estavam no top 10 do ano anterior: os outros ficam "novo",
+   que é o que os dados permitem afirmar. */
+.evo__var {
+  font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.evo__var--sobe { color: var(--c-sobe); }
+.evo__var--desce { color: var(--c-desce); }
+.evo__var--igual { color: var(--c-paper-faint); }
+.evo__var--novo {
+  color: var(--c-paper-faint); font-size: 0.66rem; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase;
+}
+.evo__pos {
+  font-family: var(--f-display); font-weight: 600; font-size: var(--fs-small);
+  color: var(--c-paper-faint); font-variant-numeric: tabular-nums; text-align: right;
+}
+.evo__clube {
+  font-weight: 500; font-size: var(--fs-small); letter-spacing: 0.02em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* Grelha e não flex: a barra é uma percentagem da coluna, e assim a
+   pontuação à direita tem sempre o seu lugar em vez de ser empurrada
+   para fora da linha nos ecrãs estreitos. */
+.evo__pista {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center; gap: 0.7rem; min-width: 0;
+}
+.evo__barra {
+  height: 1rem; border-radius: 2px; background: var(--c-ink-500); flex: none;
+  transition: width 820ms var(--ease-out);
+}
+.evo__valor {
+  font-size: var(--fs-small); font-weight: 500; color: var(--c-paper-dim);
+  font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 3.8rem;
+}
+.evo__linha--nos {
+  background: rgba(201, 162, 39, 0.09);
+  box-shadow: inset 2px 0 0 var(--c-gold-500);
+}
+.evo__linha--nos .evo__pos { color: var(--c-gold-400); font-weight: 700; }
+.evo__linha--nos .evo__clube { color: var(--c-gold-400); font-weight: 700; letter-spacing: 0.06em; }
+.evo__linha--nos .evo__barra { background: var(--g-gold); box-shadow: 0 2px 18px -4px var(--c-gold-glow); }
+.evo__linha--nos .evo__valor { color: var(--c-gold-400); font-weight: 600; }
+.evo__linha--vazio { grid-template-columns: 2rem 1fr; padding-block: 0.15rem; }
+.evo__linha--nos .evo__var--sobe { color: var(--c-sobe); }
+.evo__reticencias { font-size: 0.7rem; letter-spacing: 0.5em; color: var(--c-paper-faint); opacity: 0.6; }
+.evo__nota {
+  margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid var(--c-hairline);
+  font-size: var(--fs-small); color: var(--c-paper-dim);
+}
+.evo__nota b { color: var(--c-gold-400); font-weight: 600; }
+
+/* gráfico */
+.evo__grafico {
+  margin: 0; background: var(--c-ink-700);
+  border: 1px solid var(--c-hairline-soft); border-radius: var(--radius-lg);
+  padding: var(--sp-3);
+}
+.evo__grafico figcaption {
+  font-size: var(--fs-small); color: var(--c-paper-faint); margin-bottom: var(--sp-2);
+}
+.evo__grafico svg { width: 100%; height: auto; }
+.evo__fonte { margin: 0; }
+
+@media (max-width: 640px) {
+  .evo__kpis { grid-template-columns: repeat(2, 1fr); }
+  .evo__linha { grid-template-columns: 1.4rem 2.5rem 3rem 1fr; gap: 0.4rem; }
+  .evo__clube { font-size: 0.8rem; }
+  .evo__valor { font-size: 0.78rem; min-width: 3.1rem; }
+  .evo__var { font-size: 0.66rem; }
+  .evo__quadro { padding-inline: var(--sp-2); }
+}
+
+/* --------------------------------------------------------------------------
+   19. ACESSIBILIDADE — MOVIMENTO REDUZIDO
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

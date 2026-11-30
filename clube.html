@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Manrope:wght@300;500;700;800&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=37">
+<link rel="stylesheet" href="assets/css/style.css?v=38">
 <!-- Medição de visitas da Vercel: sem cookies, sem identificar ninguém.
      Só conta visitas por página, país e tipo de dispositivo. -->
 <script defer src="/_vercel/insights/script.js"></script>
@@ -220,7 +220,81 @@
   </div>
 </section>
 
-<section class="section">
+<!-- Evolução na Taça de Portugal. Os dados das épocas estão no initEvolucao()
+     do main.js: para juntar uma época, acrescenta-se lá uma linha. O HTML traz
+     a época mais recente escrita por extenso, para quem não tem JavaScript. -->
+<section class="section" id="taca-de-portugal">
+  <div class="wrap wrap--narrow">
+    <div class="section-head">
+      <p class="eyebrow" data-reveal>Resultados coletivos</p>
+      <h2 data-reveal style="--reveal-delay:80ms">A equipa na Taça de Portugal</h2>
+      <p class="lead" data-reveal style="--reveal-delay:160ms">
+        Classificação coletiva em Patinagem Livre, época a época. Em quatro épocas o clube
+        subiu do 32.º ao 11.º lugar, a pouco mais de um ponto do top 10.
+      </p>
+    </div>
+
+    <div class="evo" data-evo data-reveal>
+      <div class="evo__bar-topo">
+        <div class="evo__anos" role="tablist" aria-label="Época"></div>
+        <button class="evo__play" type="button" data-evo-play hidden>Pausar</button>
+      </div>
+
+      <dl class="evo__kpis">
+        <div class="evo__kpi">
+          <dt>Posição</dt>
+          <dd data-evo-pos>11<small>.º</small></dd>
+          <span class="evo__delta" data-evo-dpos></span>
+        </div>
+        <div class="evo__kpi">
+          <dt>Pontuação</dt>
+          <dd data-evo-pts>242,03</dd>
+          <span class="evo__delta" data-evo-dpts></span>
+        </div>
+        <div class="evo__kpi">
+          <dt>Clubes em prova</dt>
+          <dd data-evo-clubes>82</dd>
+          <span class="evo__delta" data-evo-dclubes></span>
+        </div>
+        <div class="evo__kpi">
+          <dt>Percentil</dt>
+          <dd data-evo-pct>Top 13<small>%</small></dd>
+          <span class="evo__delta" data-evo-dpct></span>
+        </div>
+      </dl>
+
+      <div class="evo__quadro" aria-live="polite">
+        <div class="evo__cabeca"><span>Top 10 + CPACC</span><span>Pontuação</span></div>
+        <div data-evo-linhas>
+          <div class="evo__linha"><span class="evo__pos">01</span><span class="evo__var evo__var--igual" role="img" aria-label="mantém o lugar">=</span><span class="evo__clube">APPRII</span><span class="evo__pista"><span class="evo__barra" style="width:100.00%"></span><span class="evo__valor">443,01</span></span></div>
+          <div class="evo__linha"><span class="evo__pos">02</span><span class="evo__var evo__var--novo">novo</span><span class="evo__clube">SRVS</span><span class="evo__pista"><span class="evo__barra" style="width:89.65%"></span><span class="evo__valor">397,16</span></span></div>
+          <div class="evo__linha"><span class="evo__pos">03</span><span class="evo__var evo__var--novo">novo</span><span class="evo__clube">CRPR</span><span class="evo__pista"><span class="evo__barra" style="width:82.83%"></span><span class="evo__valor">366,95</span></span></div>
+          <div class="evo__linha"><span class="evo__pos">04</span><span class="evo__var evo__var--igual" role="img" aria-label="mantém o lugar">=</span><span class="evo__clube">IDV</span><span class="evo__pista"><span class="evo__barra" style="width:65.42%"></span><span class="evo__valor">289,81</span></span></div>
+          <div class="evo__linha"><span class="evo__pos">05</span><span class="evo__var evo__var--novo">novo</span><span class="evo__clube">CPAre</span><span class="evo__pista"><span class="evo__barra" style="width:60.53%"></span><span class="evo__valor">268,15</span></span></div>
+          <div class="evo__linha"><span class="evo__pos">06</span><span class="evo__var evo__var--desce" role="img" aria-label="desce 3 lugares">&#9660; 3</span><span class="evo__clube">JP</span><span class="evo__pista"><span class="evo__barra" style="width:60.30%"></span><span class="evo__valor">267,14</span></span></div>
+          <div class="evo__linha"><span class="evo__pos">07</span><span class="evo__var evo__var--sobe" role="img" aria-label="sobe 2 lugares">&#9650; 2</span><span class="evo__clube">GRVM</span><span class="evo__pista"><span class="evo__barra" style="width:58.82%"></span><span class="evo__valor">260,57</span></span></div>
+          <div class="evo__linha"><span class="evo__pos">08</span><span class="evo__var evo__var--novo">novo</span><span class="evo__clube">CFS</span><span class="evo__pista"><span class="evo__barra" style="width:57.61%"></span><span class="evo__valor">255,20</span></span></div>
+          <div class="evo__linha"><span class="evo__pos">09</span><span class="evo__var evo__var--novo">novo</span><span class="evo__clube">SCT</span><span class="evo__pista"><span class="evo__barra" style="width:55.50%"></span><span class="evo__valor">245,86</span></span></div>
+          <div class="evo__linha"><span class="evo__pos">10</span><span class="evo__var evo__var--novo">novo</span><span class="evo__clube">ADP</span><span class="evo__pista"><span class="evo__barra" style="width:54.94%"></span><span class="evo__valor">243,40</span></span></div>
+          <div class="evo__linha evo__linha--vazio" aria-hidden="true"><span></span><span class="evo__reticencias">&#8226;&#8226;&#8226;&#8226;</span></div>
+          <div class="evo__linha evo__linha--nos"><span class="evo__pos">11</span><span class="evo__var evo__var--sobe" role="img" aria-label="sobe 10 lugares">&#9650; 10</span><span class="evo__clube">CPACC</span><span class="evo__pista"><span class="evo__barra" style="width:54.63%"></span><span class="evo__valor">242,03</span></span></div>
+        </div>
+        <p class="evo__nota" data-evo-nota>
+          <b>11.º lugar em 82 clubes</b> - à frente de 71, a 1,37 pontos do top 10.
+        </p>
+      </div>
+
+      <figure class="evo__grafico" hidden data-evo-grafico>
+        <figcaption>Posição no quadro coletivo (linha) e pontuação da equipa (barras).</figcaption>
+        <svg viewBox="0 0 620 250" role="img" data-evo-svg
+             aria-label="Evolução da posição e da pontuação do CPACC entre 2023 e 2026"></svg>
+      </figure>
+
+      <p class="faint evo__fonte">Classificação oficial por equipas, Federação de Patinagem de Portugal.</p>
+    </div>
+  </div>
+</section>
+<section class="section section--alt">
   <div class="wrap">
     <div class="section-head section-head--center">
       <p class="eyebrow eyebrow--center" data-reveal>Os nossos valores</p>
@@ -247,7 +321,7 @@
   </div>
 </section>
 
-<section class="section section--alt">
+<section class="section">
   <div class="wrap">
     <div class="section-head">
       <p class="eyebrow" data-reveal>Equipa técnica</p>
@@ -308,7 +382,7 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section section--alt">
   <div class="wrap">
     <div class="grid grid--2" style="align-items:center; gap:clamp(2rem,5vw,4rem)">
       <div data-reveal="left">
@@ -440,6 +514,6 @@
   </div>
 </div>
 
-<script src="assets/js/main.js?v=37" defer></script>
+<script src="assets/js/main.js?v=38" defer></script>
 </body>
 </html>

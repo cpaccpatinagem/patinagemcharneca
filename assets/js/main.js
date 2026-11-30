@@ -724,6 +724,274 @@
   }
 
   /* ------------------------------------------------------------------
+     12. Evolução na Taça de Portugal
+     Para juntar uma época: mais uma entrada em EPOCAS, com o top 10 por
+     ordem. A posição do CPACC é a do quadro geral, não a do top 10.
+     ------------------------------------------------------------------ */
+  function initEvolucao() {
+    var raiz = $("[data-evo]");
+    if (!raiz) return;
+
+    var EPOCAS = [
+      { ano: 2023, clubes: 102, pos: 32, pts: 166.63, top: [["APPRII", 404.16], ["SCSC", 345.69], ["CRLPS", 265.33], ["GDRL", 254.41], ["GNA", 251.72], ["ADP", 247.52], ["CPAre", 222.59], ["JP", 215.37], ["NCRV", 212.38], ["APO", 210.26]] },
+      { ano: 2024, clubes: 114, pos: 34, pts: 195.31, top: [["APPRII", 447.57], ["SRVS", 438.12], ["SCSC", 368.12], ["ACPS", 346.01], ["GNA", 320.34], ["GDRL", 300.68], ["FCA", 298.85], ["GDRC", 279.98], ["ACDG", 254.18], ["RM", 252.37]] },
+      { ano: 2025, clubes: 69,  pos: 21, pts: 194.74, top: [["APPRII", 420.13], ["ACPS", 347.14], ["JP", 293.47], ["IDV", 289.82], ["HCB", 284.19], ["ACDG", 281.93], ["RHCL", 279.58], ["NCRV", 266.99], ["GRVM", 256.81], ["GDCF", 248.23]] },
+      { ano: 2026, clubes: 82,  pos: 11, pts: 242.03, top: [["APPRII", 443.01], ["SRVS", 397.16], ["CRPR", 366.95], ["IDV", 289.81], ["CPAre", 268.15], ["JP", 267.14], ["GRVM", 260.57], ["CFS", 255.20], ["SCT", 245.86], ["ADP", 243.40]] }
+    ];
+
+    // Tempo que cada época fica no ecrã. São onze barras a mudar de valor ao
+    // mesmo tempo: abaixo disto não há tempo para ler nenhuma.
+    var PASSO = 5200;
+
+    var anos = $(".evo__anos", raiz);
+    var linhas = $("[data-evo-linhas]", raiz);
+    var grafico = $("[data-evo-grafico]", raiz);
+    var svg = $("[data-evo-svg]", raiz);
+    var play = $("[data-evo-play]", raiz);
+    var atual = -1;
+    var timer = null;
+
+    function num(v) { return v.toFixed(2).replace(".", ","); }
+    function percentil(e) { return (e.pos / e.clubes) * 100; }
+
+    // Posições da época anterior, para as setas. Só se conhece o lugar de
+    // quem esteve no top 10 (e o nosso); os restantes entram como "novo".
+    function anteriores(i) {
+      if (i === 0) return null;
+      var mapa = {};
+      EPOCAS[i - 1].top.forEach(function (c, k) { mapa[c[0]] = k + 1; });
+      mapa.CPACC = EPOCAS[i - 1].pos;
+      return mapa;
+    }
+
+    function variacao(mapa, nome, pos) {
+      if (!mapa) return "";
+      if (!(nome in mapa)) return '<span class="evo__var evo__var--novo" role="img" aria-label="novo no top 10">novo</span>';
+      var d = mapa[nome] - pos;
+      if (d > 0) return '<span class="evo__var evo__var--sobe" role="img" aria-label="sobe ' + d + ' lugares">▲ ' + d + "</span>";
+      if (d < 0) return '<span class="evo__var evo__var--desce" role="img" aria-label="desce ' + (-d) + ' lugares">▼ ' + (-d) + "</span>";
+      return '<span class="evo__var evo__var--igual" role="img" aria-label="mantém o lugar">=</span>';
+    }
+
+    function delta(sel, texto, estado) {
+      var el = $(sel, raiz);
+      if (!el) return;
+      el.textContent = texto;
+      el.className = "evo__delta evo__delta--" + estado;
+    }
+
+    // As linhas são criadas uma vez e mudam de conteúdo. Recriá-las a cada
+    // época deitava fora a transição das barras, que é o que mostra a subida.
+    var slots = [];
+    function montar() {
+      linhas.innerHTML = "";
+      slots = [];
+      for (var i = 0; i < 10; i++) {
+        var l = document.createElement("div");
+        l.className = "evo__linha";
+        l.innerHTML = '<span class="evo__pos"></span><span class="evo__v"></span>'
+          + '<span class="evo__clube"></span><span class="evo__pista">'
+          + '<span class="evo__barra"></span><span class="evo__valor"></span></span>';
+        linhas.appendChild(l);
+        slots.push(l);
+      }
+      var vazio = document.createElement("div");
+      vazio.className = "evo__linha evo__linha--vazio";
+      vazio.setAttribute("aria-hidden", "true");
+      vazio.innerHTML = '<span></span><span class="evo__reticencias">••••</span>';
+      linhas.appendChild(vazio);
+
+      var nos = document.createElement("div");
+      nos.className = "evo__linha evo__linha--nos";
+      nos.innerHTML = '<span class="evo__pos"></span><span class="evo__v"></span>'
+        + '<span class="evo__clube">CPACC</span><span class="evo__pista">'
+        + '<span class="evo__barra"></span><span class="evo__valor"></span></span>';
+      linhas.appendChild(nos);
+      slots.push(nos);
+    }
+
+    function mostrar(i) {
+      atual = i;
+      var e = EPOCAS[i];
+      var ant = anteriores(i);
+      var antE = i > 0 ? EPOCAS[i - 1] : null;
+      var maximo = e.top[0][1];
+
+      $$(".evo__ano", raiz).forEach(function (b, j) {
+        b.setAttribute("aria-selected", String(j === i));
+        b.tabIndex = j === i ? 0 : -1;
+      });
+
+      e.top.forEach(function (c, k) {
+        var l = slots[k];
+        $(".evo__pos", l).textContent = (k + 1 < 10 ? "0" : "") + (k + 1);
+        $(".evo__v", l).innerHTML = variacao(ant, c[0], k + 1);
+        $(".evo__clube", l).textContent = c[0];
+        $(".evo__valor", l).textContent = num(c[1]);
+        $(".evo__barra", l).style.width = (c[1] / maximo * 100) + "%";
+      });
+
+      var nos = slots[10];
+      $(".evo__pos", nos).textContent = String(e.pos);
+      $(".evo__v", nos).innerHTML = variacao(ant, "CPACC", e.pos);
+      $(".evo__valor", nos).textContent = num(e.pts);
+      $(".evo__barra", nos).style.width = (e.pts / maximo * 100) + "%";
+
+      $("[data-evo-pos]", raiz).innerHTML = e.pos + "<small>.º</small>";
+      $("[data-evo-pts]", raiz).textContent = num(e.pts);
+      $("[data-evo-clubes]", raiz).textContent = String(e.clubes);
+      $("[data-evo-pct]", raiz).innerHTML = "Top " + Math.round(percentil(e)) + "<small>%</small>";
+
+      if (!antE) {
+        ["[data-evo-dpos]", "[data-evo-dpts]", "[data-evo-dclubes]", "[data-evo-dpct]"].forEach(function (s) {
+          delta(s, "ponto de partida", "igual");
+        });
+      } else {
+        var dp = antE.pos - e.pos;
+        delta("[data-evo-dpos]",
+          dp > 0 ? "▲ " + dp + " lugares" : dp < 0 ? "▼ " + (-dp) + " lugares" : "sem alteração",
+          dp > 0 ? "sobe" : dp < 0 ? "desce" : "igual");
+
+        var dpt = e.pts - antE.pts;
+        delta("[data-evo-dpts]", (dpt >= 0 ? "+" : "−") + num(Math.abs(dpt)) + " pontos",
+          dpt > 0.5 ? "sobe" : dpt < -0.5 ? "desce" : "igual");
+
+        var dc = e.clubes - antE.clubes;
+        delta("[data-evo-dclubes]", (dc >= 0 ? "+" : "−") + Math.abs(dc) + " clubes", "igual");
+
+        var dq = percentil(antE) - percentil(e);
+        delta("[data-evo-dpct]",
+          (dq >= 0 ? "▲ " : "▼ ") + Math.abs(dq).toFixed(1).replace(".", ",") + " p.p.",
+          dq > 0.2 ? "sobe" : dq < -0.2 ? "desce" : "igual");
+      }
+
+      $("[data-evo-nota]", raiz).innerHTML = "<b>" + e.pos + ".º lugar em " + e.clubes
+        + " clubes</b> - à frente de " + (e.clubes - e.pos)
+        + ", a " + num(e.top[9][1] - e.pts) + " pontos do top 10.";
+
+      marcador(i);
+    }
+
+    /* --- gráfico da trajetória --- */
+    var L = 48, R = 24, T = 20, B = 40, W = 620, H = 250;
+    var iw = W - L - R, ih = H - T - B;
+    // Margem interior para a primeira e a última época não ficarem em cima
+    // dos rótulos do eixo nem da borda.
+    function px(i) { return L + 30 + (iw - 60) * (i / (EPOCAS.length - 1)); }
+    // A linha das posições vive na metade de cima e as barras na de baixo:
+    // sobrepostas, os rótulos de uma série caíam em cima dos da outra.
+    var FAIXA = 0.46, BARRAS = 0.42;
+    function py(p) { return T + ih * FAIXA * ((p - 5) / 35); }   // eixo invertido: melhor em cima
+    function altura(pts) { return ih * BARRAS * (pts / 285); }
+    function no(nome, attrs) {
+      var el = document.createElementNS("http://www.w3.org/2000/svg", nome);
+      for (var k in attrs) el.setAttribute(k, attrs[k]);
+      return el;
+    }
+    function texto(x, y, t, cor, tam, peso, familia) {
+      var el = no("text", { x: x, y: y, "text-anchor": "middle", fill: cor, "font-size": tam,
+        "font-weight": peso || 400, "font-family": familia || "Inter, sans-serif" });
+      el.textContent = t;
+      return el;
+    }
+    function desenhar() {
+      if (!svg) return;
+      svg.textContent = "";
+      var g = no("linearGradient", { id: "evo-ouro", x1: "0", y1: "0", x2: "1", y2: "1" });
+      g.appendChild(no("stop", { offset: "0%", "stop-color": "#E3C567" }));
+      g.appendChild(no("stop", { offset: "55%", "stop-color": "#C9A227" }));
+      g.appendChild(no("stop", { offset: "100%", "stop-color": "#8F6F15" }));
+      var defs = no("defs", {});
+      defs.appendChild(g);
+      svg.appendChild(defs);
+
+      [10, 20, 30, 40].forEach(function (p) {
+        svg.appendChild(no("line", { x1: L, x2: W - R, y1: py(p), y2: py(p),
+          stroke: "rgba(244,242,236,.10)", "stroke-width": 1 }));
+        var t = texto(L - 12, py(p) + 4, p + ".º", "rgba(244,242,236,.52)", 11);
+        t.setAttribute("text-anchor", "end");
+        svg.appendChild(t);
+      });
+
+      EPOCAS.forEach(function (e, i) {
+        var h = altura(e.pts);
+        svg.appendChild(no("rect", { x: px(i) - 17, y: T + ih - h, width: 34, height: h,
+          rx: 2, fill: "#1B3A66", opacity: 0.75 }));
+        svg.appendChild(texto(px(i), T + ih - h - 7, num(e.pts), "rgba(244,242,236,.52)", 11));
+      });
+
+      svg.appendChild(no("polyline", {
+        points: EPOCAS.map(function (e, i) { return px(i) + "," + py(e.pos); }).join(" "),
+        fill: "none", stroke: "url(#evo-ouro)", "stroke-width": 3,
+        "stroke-linecap": "round", "stroke-linejoin": "round"
+      }));
+
+      EPOCAS.forEach(function (e, i) {
+        var ultimo = i === EPOCAS.length - 1;
+        svg.appendChild(no("circle", { cx: px(i), cy: py(e.pos), r: ultimo ? 8 : 5.5,
+          fill: ultimo ? "#E3C567" : "#0A1428", stroke: "#C9A227", "stroke-width": 3 }));
+        svg.appendChild(texto(px(i), py(e.pos) - 17, e.pos + ".º", "#E3C567", 13, 700, "Manrope, sans-serif"));
+        svg.appendChild(texto(px(i), H - 12, String(e.ano), "rgba(244,242,236,.70)", 12, 500, "Manrope, sans-serif"));
+      });
+
+      svg.appendChild(no("circle", { "data-evo-marcador": "", cx: px(0), cy: py(EPOCAS[0].pos),
+        r: 14, fill: "none", stroke: "#E3C567", "stroke-width": 1.5, opacity: 0.55 }));
+      grafico.hidden = false;
+    }
+    function marcador(i) {
+      var m = svg && $("[data-evo-marcador]", svg);
+      if (!m) return;
+      m.setAttribute("cx", px(i));
+      m.setAttribute("cy", py(EPOCAS[i].pos));
+    }
+
+    /* --- passagem automática --- */
+    function arrancar() {
+      if (timer || reduceMotion) return;
+      play.textContent = "Pausar";
+      timer = setInterval(function () { mostrar((atual + 1) % EPOCAS.length); }, PASSO);
+    }
+    function parar() {
+      if (timer) clearInterval(timer);
+      timer = null;
+      play.textContent = "Reproduzir";
+    }
+
+    EPOCAS.forEach(function (e, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "evo__ano";
+      b.setAttribute("role", "tab");
+      b.textContent = String(e.ano);
+      b.addEventListener("click", function () { parar(); mostrar(i); });
+      anos.appendChild(b);
+    });
+
+    play.hidden = reduceMotion;
+    play.addEventListener("click", function () { timer ? parar() : arrancar(); });
+
+    montar();
+    desenhar();
+    raiz.classList.add("is-live");
+    mostrar(EPOCAS.length - 1);
+
+    // Só roda enquanto estiver à vista: a passagem serve-se a quem a vê.
+    if (!reduceMotion && "IntersectionObserver" in window) {
+      var visto = false;
+      new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (en) {
+          if (en.isIntersecting) {
+            if (!visto) { visto = true; mostrar(0); }
+            arrancar();
+          } else {
+            parar();
+          }
+        });
+      }, { threshold: 0.25 }).observe(raiz);
+    }
+  }
+
+  /* ------------------------------------------------------------------
      Utilitário: um só listener de scroll, sincronizado com o rAF
      ------------------------------------------------------------------ */
   var scrollHandlers = [];
@@ -761,6 +1029,7 @@
     initHeroVideo();
     initForm();
     initYear();
+    initEvolucao();
   }
 
   if (document.readyState === "loading") {
