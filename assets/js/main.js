@@ -725,53 +725,41 @@
 
   /* ------------------------------------------------------------------
      12. Evolução na Taça de Portugal
-     Para juntar uma época: mais uma entrada em EPOCAS, com o top 10 por
-     ordem. A posição do CPACC é a do quadro geral, não a do top 10.
+     Só o percurso do clube. Para juntar uma época, acrescenta-se uma
+     entrada em EPOCAS: a tabela, os indicadores e o gráfico seguem.
      ------------------------------------------------------------------ */
   function initEvolucao() {
     var raiz = $("[data-evo]");
     if (!raiz) return;
 
     var EPOCAS = [
-      { ano: 2023, clubes: 102, pos: 32, pts: 166.63, top: [["APPRII", 404.16], ["SCSC", 345.69], ["CRLPS", 265.33], ["GDRL", 254.41], ["GNA", 251.72], ["ADP", 247.52], ["CPAre", 222.59], ["JP", 215.37], ["NCRV", 212.38], ["APO", 210.26]] },
-      { ano: 2024, clubes: 114, pos: 34, pts: 195.31, top: [["APPRII", 447.57], ["SRVS", 438.12], ["SCSC", 368.12], ["ACPS", 346.01], ["GNA", 320.34], ["GDRL", 300.68], ["FCA", 298.85], ["GDRC", 279.98], ["ACDG", 254.18], ["RM", 252.37]] },
-      { ano: 2025, clubes: 69,  pos: 21, pts: 194.74, top: [["APPRII", 420.13], ["ACPS", 347.14], ["JP", 293.47], ["IDV", 289.82], ["HCB", 284.19], ["ACDG", 281.93], ["RHCL", 279.58], ["NCRV", 266.99], ["GRVM", 256.81], ["GDCF", 248.23]] },
-      { ano: 2026, clubes: 82,  pos: 11, pts: 242.03, top: [["APPRII", 443.01], ["SRVS", 397.16], ["CRPR", 366.95], ["IDV", 289.81], ["CPAre", 268.15], ["JP", 267.14], ["GRVM", 260.57], ["CFS", 255.20], ["SCT", 245.86], ["ADP", 243.40]] }
+      { ano: 2023, clubes: 102, pos: 32, pts: 166.63, decimo: 210.26 },
+      { ano: 2024, clubes: 114, pos: 34, pts: 195.31, decimo: 252.37 },
+      { ano: 2025, clubes: 69,  pos: 21, pts: 194.74, decimo: 248.23 },
+      { ano: 2026, clubes: 82,  pos: 11, pts: 242.03, decimo: 243.40 }
     ];
 
-    // Tempo que cada época fica no ecrã. São onze barras a mudar de valor ao
-    // mesmo tempo: abaixo disto não há tempo para ler nenhuma.
+    // Tempo que cada época fica no ecrã, com os indicadores todos a mudar.
     var PASSO = 5200;
 
     var anos = $(".evo__anos", raiz);
     var linhas = $("[data-evo-linhas]", raiz);
-    var quadro = $(".evo__quadro", raiz);
     var grafico = $("[data-evo-grafico]", raiz);
     var svg = $("[data-evo-svg]", raiz);
     var play = $("[data-evo-play]", raiz);
     var atual = -1;
     var timer = null;
+    var maximo = EPOCAS.reduce(function (m, e) { return Math.max(m, e.pts); }, 0);
 
     function num(v) { return v.toFixed(2).replace(".", ","); }
     function percentil(e) { return (e.pos / e.clubes) * 100; }
 
-    // Posições da época anterior, para as setas. Só se conhece o lugar de
-    // quem esteve no top 10 (e o nosso); os restantes entram como "novo".
-    function anteriores(i) {
-      if (i === 0) return null;
-      var mapa = {};
-      EPOCAS[i - 1].top.forEach(function (c, k) { mapa[c[0]] = k + 1; });
-      mapa.CPACC = EPOCAS[i - 1].pos;
-      return mapa;
-    }
-
-    function variacao(mapa, nome, pos) {
-      if (!mapa) return "";
-      if (!(nome in mapa)) return '<span class="evo__var evo__var--novo" role="img" aria-label="novo no top 10">novo</span>';
-      var d = mapa[nome] - pos;
+    function variacao(i) {
+      if (i === 0) return '<span class="evo__var evo__var--partida">partida</span>';
+      var d = EPOCAS[i - 1].pos - EPOCAS[i].pos;
       if (d > 0) return '<span class="evo__var evo__var--sobe" role="img" aria-label="sobe ' + d + ' lugares">▲ ' + d + "</span>";
       if (d < 0) return '<span class="evo__var evo__var--desce" role="img" aria-label="desce ' + (-d) + ' lugares">▼ ' + (-d) + "</span>";
-      return '<span class="evo__var evo__var--igual" role="img" aria-label="mantém o lugar">=</span>';
+      return '<span class="evo__var evo__var--partida">sem alteração</span>';
     }
 
     function delta(sel, texto, estado) {
@@ -781,123 +769,66 @@
       el.className = "evo__delta evo__delta--" + estado;
     }
 
-    // Cada clube é um elemento só, reutilizado de época para época: quando
-    // muda de lugar, desliza até lá. Quem entra chega por baixo, quem sai
-    // desaparece a descer.
-    var elementos = {};
-    var separador = null;
-
-    function alturaLinha() {
-      var v = parseFloat(getComputedStyle(quadro).getPropertyValue("--evo-h"));
-      return v || 34;
-    }
-    function deslocamento(slot, h) {
-      return slot < 10 ? slot * h : 10 * h + 18;
-    }
-    function criarLinha(nome) {
-      var l = document.createElement("div");
-      l.className = "evo__linha";
-      l.innerHTML = '<span class="evo__pos"></span><span class="evo__v"></span>'
-        + '<span class="evo__clube">' + nome + "</span>"
-        + '<span class="evo__pista"><span class="evo__barra"></span>'
-        + '<span class="evo__valor"></span></span>';
-      return l;
-    }
+    // A tabela tem uma linha por época e está toda à vista: o seletor só
+    // destaca uma delas e manda os indicadores. As barras partem do zero
+    // para a subida da pontuação se ver a entrar.
+    var linhasEl = [];
     function montar() {
       linhas.innerHTML = "";
-      elementos = {};
-      separador = document.createElement("div");
-      separador.className = "evo__linha evo__linha--vazio";
-      separador.setAttribute("aria-hidden", "true");
-      separador.innerHTML = '<span></span><span class="evo__reticencias">••••</span>';
-      linhas.appendChild(separador);
-    }
-
-    function desenharLinhas(e, ant) {
-      var h = alturaLinha();
-      var maximo = e.top[0][1];
-      var presentes = {};
-
-      e.top.forEach(function (c, k) {
-        presentes[c[0]] = { lugar: k + 1, pts: c[1], slot: k, nos: false };
+      linhasEl = [];
+      EPOCAS.forEach(function (e, i) {
+        var l = document.createElement("div");
+        l.className = "evo__linha";
+        l.innerHTML = '<span class="evo__ep">' + e.ano + "</span>"
+          + '<span class="evo__lug">' + e.pos + ".º</span>"
+          + variacao(i)
+          + '<span class="evo__pista"><span class="evo__barra"></span>'
+          + '<span class="evo__valor">' + num(e.pts) + "</span></span>";
+        linhas.appendChild(l);
+        linhasEl.push(l);
       });
-      // Enquanto o clube estiver fora do top 10, vai numa linha à parte, por
-      // baixo das reticências. Se um dia entrar, aparece no lugar que é dele.
-      if (e.pos > 10) presentes.CPACC = { lugar: e.pos, pts: e.pts, slot: 10, nos: true };
-
-      linhas.style.height = (10 * h + 18 + h) + "px";
-      separador.style.transform = "translateY(" + (10 * h) + "px)";
-
-      Object.keys(presentes).forEach(function (nome) {
-        var d = presentes[nome];
-        var l = elementos[nome];
-        if (!l) {
-          l = criarLinha(nome);
-          l.style.opacity = "0";
-          l.style.transform = "translateY(" + (deslocamento(d.slot, h) + h) + "px)";
-          linhas.appendChild(l);
-          elementos[nome] = l;
-          void l.offsetWidth;   // força o estado inicial antes de animar
-        }
-        l.classList.toggle("evo__linha--nos", d.nos || nome === "CPACC");
-        l.setAttribute("data-slot", d.slot);
-        $(".evo__pos", l).textContent = d.slot < 10 ? (d.lugar < 10 ? "0" : "") + d.lugar : String(d.lugar);
-        $(".evo__v", l).innerHTML = variacao(ant, nome, d.lugar);
-        $(".evo__valor", l).textContent = num(d.pts);
-        $(".evo__barra", l).style.width = (d.pts / maximo * 100) + "%";
-        l.style.opacity = "1";
-        l.style.transform = "translateY(" + deslocamento(d.slot, h) + "px)";
-      });
-
-      Object.keys(elementos).forEach(function (nome) {
-        if (presentes[nome]) return;
-        var l = elementos[nome];
-        delete elementos[nome];
-        var slot = parseInt(l.getAttribute("data-slot"), 10) || 0;
-        l.style.opacity = "0";
-        l.style.transform = "translateY(" + (deslocamento(slot, h) + h * 0.8) + "px)";
-        window.setTimeout(function () {
-          if (l.parentNode) l.parentNode.removeChild(l);
-        }, 950);
+      // largura só depois de pintar, para a transição ter de onde partir
+      requestAnimationFrame(function () {
+        EPOCAS.forEach(function (e, i) {
+          $(".evo__barra", linhasEl[i]).style.width = (e.pts / maximo * 100) + "%";
+        });
       });
     }
 
     function mostrar(i) {
       atual = i;
       var e = EPOCAS[i];
-      var ant = anteriores(i);
-      var antE = i > 0 ? EPOCAS[i - 1] : null;
+      var ant = i > 0 ? EPOCAS[i - 1] : null;
 
       $$(".evo__ano", raiz).forEach(function (b, j) {
         b.setAttribute("aria-selected", String(j === i));
         b.tabIndex = j === i ? 0 : -1;
       });
-
-      desenharLinhas(e, ant);
+      linhasEl.forEach(function (l, j) { l.classList.toggle("evo__linha--agora", j === i); });
 
       $("[data-evo-pos]", raiz).innerHTML = e.pos + "<small>.º</small>";
       $("[data-evo-pts]", raiz).textContent = num(e.pts);
       $("[data-evo-clubes]", raiz).textContent = String(e.clubes);
       $("[data-evo-pct]", raiz).innerHTML = "Top " + Math.round(percentil(e)) + "<small>%</small>";
 
-      if (!antE) {
+      if (!ant) {
         ["[data-evo-dpos]", "[data-evo-dpts]", "[data-evo-dclubes]", "[data-evo-dpct]"].forEach(function (s) {
           delta(s, "ponto de partida", "igual");
         });
       } else {
-        var dp = antE.pos - e.pos;
+        var dp = ant.pos - e.pos;
         delta("[data-evo-dpos]",
           dp > 0 ? "▲ " + dp + " lugares" : dp < 0 ? "▼ " + (-dp) + " lugares" : "sem alteração",
           dp > 0 ? "sobe" : dp < 0 ? "desce" : "igual");
 
-        var dpt = e.pts - antE.pts;
+        var dpt = e.pts - ant.pts;
         delta("[data-evo-dpts]", (dpt >= 0 ? "+" : "−") + num(Math.abs(dpt)) + " pontos",
           dpt > 0.5 ? "sobe" : dpt < -0.5 ? "desce" : "igual");
 
-        var dc = e.clubes - antE.clubes;
+        var dc = e.clubes - ant.clubes;
         delta("[data-evo-dclubes]", (dc >= 0 ? "+" : "−") + Math.abs(dc) + " clubes", "igual");
 
-        var dq = percentil(antE) - percentil(e);
+        var dq = percentil(ant) - percentil(e);
         delta("[data-evo-dpct]",
           (dq >= 0 ? "▲ " : "▼ ") + Math.abs(dq).toFixed(1).replace(".", ",") + " p.p.",
           dq > 0.2 ? "sobe" : dq < -0.2 ? "desce" : "igual");
@@ -905,7 +836,7 @@
 
       $("[data-evo-nota]", raiz).innerHTML = "<b>" + e.pos + ".º lugar em " + e.clubes
         + " clubes</b> - à frente de " + (e.clubes - e.pos)
-        + ", a " + num(e.top[9][1] - e.pts) + " pontos do top 10.";
+        + ", a " + num(e.decimo - e.pts) + " pontos do top 10.";
 
       marcador(i);
     }
@@ -913,12 +844,12 @@
     /* --- gráfico da trajetória --- */
     var L = 48, R = 24, T = 20, B = 40, W = 620, H = 250;
     var iw = W - L - R, ih = H - T - B;
-    // Margem interior para a primeira e a última época não ficarem em cima
-    // dos rótulos do eixo nem da borda.
-    function px(i) { return L + 30 + (iw - 60) * (i / (EPOCAS.length - 1)); }
     // A linha das posições vive na metade de cima e as barras na de baixo:
     // sobrepostas, os rótulos de uma série caíam em cima dos da outra.
     var FAIXA = 0.46, BARRAS = 0.42;
+    // Margem interior para a primeira e a última época não ficarem em cima
+    // dos rótulos do eixo nem da borda.
+    function px(i) { return L + 30 + (iw - 60) * (i / (EPOCAS.length - 1)); }
     function py(p) { return T + ih * FAIXA * ((p - 5) / 35); }   // eixo invertido: melhor em cima
     function altura(pts) { return ih * BARRAS * (pts / 285); }
     function no(nome, attrs) {

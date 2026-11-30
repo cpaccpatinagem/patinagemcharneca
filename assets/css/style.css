@@ -1923,15 +1923,12 @@ p { text-wrap: pretty; }
 
 /* --------------------------------------------------------------------------
    18. EVOLUÇÃO NA TAÇA DE PORTUGAL
-   Quadro por época com as barras a transformarem-se de uma época para a
-   outra. Sem JavaScript fica a época mais recente, estática, que é o que
-   está escrito no HTML.
+   Painel com o percurso do clube, época a época: indicadores da época
+   escolhida, barras da pontuação e a trajetória das quatro épocas.
    -------------------------------------------------------------------------- */
 .evo { display: grid; gap: clamp(1.25rem, 3vw, 1.75rem); }
 
-.evo__bar-topo {
-  display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap;
-}
+.evo__bar-topo { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
 .evo__anos {
   display: none; gap: 4px; padding: 4px;
   border: 1px solid var(--c-hairline); border-radius: var(--radius);
@@ -1958,7 +1955,7 @@ p { text-wrap: pretty; }
 }
 .evo__play:hover { color: var(--c-gold-400); border-color: var(--c-hairline); }
 
-/* indicadores */
+/* indicadores da época escolhida */
 .evo__kpis {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin: 0;
   background: var(--c-hairline-soft);
@@ -1981,9 +1978,8 @@ p { text-wrap: pretty; }
 .evo__delta--desce { color: var(--c-desce); }
 .evo__delta--igual { color: var(--c-paper-faint); }
 
-/* quadro */
+/* época a época */
 .evo__quadro {
-  --evo-h: 34px;          /* altura de uma linha: é por ela que se desloca */
   background: var(--g-surface);
   border: 1px solid var(--c-hairline-soft); border-radius: var(--radius-lg);
   padding: var(--sp-3) var(--sp-3) var(--sp-2);
@@ -1995,77 +1991,60 @@ p { text-wrap: pretty; }
   padding-bottom: 0.8rem; border-bottom: 1px solid var(--c-hairline);
 }
 .evo__linha {
-  display: grid; grid-template-columns: 2rem 3.4rem 4.5rem 1fr; align-items: center;
-  gap: 0.7rem; padding: 0.45rem 0.6rem; margin: 1px -0.6rem;
+  display: grid; grid-template-columns: 3.4rem 3rem 4rem 1fr; align-items: center;
+  gap: 0.9rem; padding: 0.7rem 0.6rem; margin: 0 -0.6rem;
   border-radius: var(--radius);
+  border-bottom: 1px solid var(--c-hairline-soft);
+  transition: background-color 420ms var(--ease-soft);
 }
-
-/* Variação de lugar face à edição anterior. Só se conhece a posição dos
-   clubes que estavam no top 10 do ano anterior: os outros ficam "novo",
-   que é o que os dados permitem afirmar. */
+.evo__linha:last-child { border-bottom: 0; }
+.evo__ep {
+  font-family: var(--f-display); font-weight: 600; font-size: var(--fs-small);
+  color: var(--c-paper-faint); font-variant-numeric: tabular-nums;
+}
+.evo__lug {
+  font-family: var(--f-display); font-weight: 700; font-size: 1.15rem; line-height: 1;
+  letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+}
+/* Variação de lugar face à edição anterior. */
 .evo__var {
-  font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em;
+  font-size: 0.74rem; font-weight: 600; letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .evo__var--sobe { color: var(--c-sobe); }
 .evo__var--desce { color: var(--c-desce); }
-.evo__var--igual { color: var(--c-paper-faint); }
-.evo__var--novo {
-  color: var(--c-paper-faint); font-size: 0.66rem; font-weight: 500;
+.evo__var--partida {
+  color: var(--c-paper-faint); font-size: var(--fs-eyebrow); font-weight: 500;
   letter-spacing: 0.1em; text-transform: uppercase;
 }
-.evo__pos {
-  font-family: var(--f-display); font-weight: 600; font-size: var(--fs-small);
-  color: var(--c-paper-faint); font-variant-numeric: tabular-nums; text-align: right;
-}
-.evo__clube {
-  font-weight: 500; font-size: var(--fs-small); letter-spacing: 0.02em;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
 /* Grelha e não flex: a barra é uma percentagem da coluna, e assim a
-   pontuação à direita tem sempre o seu lugar em vez de ser empurrada
-   para fora da linha nos ecrãs estreitos. */
+   pontuação à direita tem sempre o seu lugar nos ecrãs estreitos. */
 .evo__pista {
   display: grid; grid-template-columns: minmax(0, 1fr) auto;
   align-items: center; gap: 0.7rem; min-width: 0;
 }
 .evo__barra {
-  height: 1rem; border-radius: 2px; background: var(--c-ink-500); flex: none;
-  transition: width 820ms var(--ease-out);
+  height: 1.1rem; border-radius: 2px; background: var(--c-ink-500);
+  transition: width 900ms var(--ease-out), background-color 420ms var(--ease-soft);
 }
 .evo__valor {
   font-size: var(--fs-small); font-weight: 500; color: var(--c-paper-dim);
   font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 3.8rem;
 }
-.evo__linha--nos {
-  background: rgba(201, 162, 39, 0.09);
-  box-shadow: inset 2px 0 0 var(--c-gold-500);
-}
-.evo__linha--nos .evo__pos { color: var(--c-gold-400); font-weight: 700; }
-.evo__linha--nos .evo__clube { color: var(--c-gold-400); font-weight: 700; letter-spacing: 0.06em; }
-.evo__linha--nos .evo__barra { background: var(--g-gold); box-shadow: 0 2px 18px -4px var(--c-gold-glow); }
-.evo__linha--nos .evo__valor { color: var(--c-gold-400); font-weight: 600; }
-.evo__linha--vazio { grid-template-columns: 2rem 1fr; padding-block: 0.15rem; }
-.evo__linha--nos .evo__var--sobe { color: var(--c-sobe); }
-.evo__reticencias { font-size: 0.7rem; letter-spacing: 0.5em; color: var(--c-paper-faint); opacity: 0.6; }
-/* Com JavaScript as linhas passam a absolutas e cada clube é o mesmo
-   elemento de época para época: ao mudar de lugar, desliza até ao novo.
-   É o movimento que mostra a subida; uma tabela redesenhada não mostra. */
-.evo.is-live [data-evo-linhas] { position: relative; }
-.evo.is-live .evo__linha {
-  position: absolute; left: -0.6rem; right: -0.6rem; top: 0; margin: 0;
-  height: var(--evo-h); padding-block: 0;
-  transition: transform 900ms var(--ease-out), opacity 450ms linear;
-}
-.evo.is-live .evo__linha--vazio { height: 18px; }
+/* A época escolhida no seletor: é dela que falam os indicadores. */
+.evo__linha--agora { background: rgba(201, 162, 39, 0.09); box-shadow: inset 2px 0 0 var(--c-gold-500); }
+.evo__linha--agora .evo__ep,
+.evo__linha--agora .evo__lug { color: var(--c-gold-400); }
+.evo__linha--agora .evo__barra { background: var(--g-gold); box-shadow: 0 2px 18px -4px var(--c-gold-glow); }
+.evo__linha--agora .evo__valor { color: var(--c-gold-400); font-weight: 600; }
 
 .evo__nota {
-  margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid var(--c-hairline);
+  margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--c-hairline);
   font-size: var(--fs-small); color: var(--c-paper-dim);
 }
 .evo__nota b { color: var(--c-gold-400); font-weight: 600; }
 
-/* gráfico */
+/* trajetória */
 .evo__grafico {
   margin: 0; background: var(--c-ink-700);
   border: 1px solid var(--c-hairline-soft); border-radius: var(--radius-lg);
@@ -2079,11 +2058,11 @@ p { text-wrap: pretty; }
 
 @media (max-width: 640px) {
   .evo__kpis { grid-template-columns: repeat(2, 1fr); }
-  .evo__linha { grid-template-columns: 1.4rem 2.5rem 3rem 1fr; gap: 0.4rem; }
-  .evo__clube { font-size: 0.8rem; }
+  .evo__quadro { padding-inline: var(--sp-2); }
+  .evo__linha { grid-template-columns: 2.8rem 2.6rem 3.4rem 1fr; gap: 0.5rem; }
+  .evo__lug { font-size: 1rem; }
   .evo__valor { font-size: 0.78rem; min-width: 3.1rem; }
-  .evo__var { font-size: 0.66rem; }
-  .evo__quadro { padding-inline: var(--sp-2); --evo-h: 30px; }
+  .evo__var { font-size: 0.68rem; }
 }
 
 /* --------------------------------------------------------------------------
