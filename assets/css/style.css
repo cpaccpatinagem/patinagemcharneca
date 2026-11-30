@@ -1983,6 +1983,7 @@ p { text-wrap: pretty; }
 
 /* quadro */
 .evo__quadro {
+  --evo-h: 34px;          /* altura de uma linha: é por ela que se desloca */
   background: var(--g-surface);
   border: 1px solid var(--c-hairline-soft); border-radius: var(--radius-lg);
   padding: var(--sp-3) var(--sp-3) var(--sp-2);
@@ -2047,6 +2048,17 @@ p { text-wrap: pretty; }
 .evo__linha--vazio { grid-template-columns: 2rem 1fr; padding-block: 0.15rem; }
 .evo__linha--nos .evo__var--sobe { color: var(--c-sobe); }
 .evo__reticencias { font-size: 0.7rem; letter-spacing: 0.5em; color: var(--c-paper-faint); opacity: 0.6; }
+/* Com JavaScript as linhas passam a absolutas e cada clube é o mesmo
+   elemento de época para época: ao mudar de lugar, desliza até ao novo.
+   É o movimento que mostra a subida; uma tabela redesenhada não mostra. */
+.evo.is-live [data-evo-linhas] { position: relative; }
+.evo.is-live .evo__linha {
+  position: absolute; left: -0.6rem; right: -0.6rem; top: 0; margin: 0;
+  height: var(--evo-h); padding-block: 0;
+  transition: transform 900ms var(--ease-out), opacity 450ms linear;
+}
+.evo.is-live .evo__linha--vazio { height: 18px; }
+
 .evo__nota {
   margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid var(--c-hairline);
   font-size: var(--fs-small); color: var(--c-paper-dim);
@@ -2071,7 +2083,7 @@ p { text-wrap: pretty; }
   .evo__clube { font-size: 0.8rem; }
   .evo__valor { font-size: 0.78rem; min-width: 3.1rem; }
   .evo__var { font-size: 0.66rem; }
-  .evo__quadro { padding-inline: var(--sp-2); }
+  .evo__quadro { padding-inline: var(--sp-2); --evo-h: 30px; }
 }
 
 /* --------------------------------------------------------------------------

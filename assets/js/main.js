@@ -745,6 +745,7 @@
 
     var anos = $(".evo__anos", raiz);
     var linhas = $("[data-evo-linhas]", raiz);
+    var quadro = $(".evo__quadro", raiz);
     var grafico = $("[data-evo-grafico]", raiz);
     var svg = $("[data-evo-svg]", raiz);
     var play = $("[data-evo-play]", raiz);
@@ -780,34 +781,85 @@
       el.className = "evo__delta evo__delta--" + estado;
     }
 
-    // As linhas são criadas uma vez e mudam de conteúdo. Recriá-las a cada
-    // época deitava fora a transição das barras, que é o que mostra a subida.
-    var slots = [];
+    // Cada clube é um elemento só, reutilizado de época para época: quando
+    // muda de lugar, desliza até lá. Quem entra chega por baixo, quem sai
+    // desaparece a descer.
+    var elementos = {};
+    var separador = null;
+
+    function alturaLinha() {
+      var v = parseFloat(getComputedStyle(quadro).getPropertyValue("--evo-h"));
+      return v || 34;
+    }
+    function deslocamento(slot, h) {
+      return slot < 10 ? slot * h : 10 * h + 18;
+    }
+    function criarLinha(nome) {
+      var l = document.createElement("div");
+      l.className = "evo__linha";
+      l.innerHTML = '<span class="evo__pos"></span><span class="evo__v"></span>'
+        + '<span class="evo__clube">' + nome + "</span>"
+        + '<span class="evo__pista"><span class="evo__barra"></span>'
+        + '<span class="evo__valor"></span></span>';
+      return l;
+    }
     function montar() {
       linhas.innerHTML = "";
-      slots = [];
-      for (var i = 0; i < 10; i++) {
-        var l = document.createElement("div");
-        l.className = "evo__linha";
-        l.innerHTML = '<span class="evo__pos"></span><span class="evo__v"></span>'
-          + '<span class="evo__clube"></span><span class="evo__pista">'
-          + '<span class="evo__barra"></span><span class="evo__valor"></span></span>';
-        linhas.appendChild(l);
-        slots.push(l);
-      }
-      var vazio = document.createElement("div");
-      vazio.className = "evo__linha evo__linha--vazio";
-      vazio.setAttribute("aria-hidden", "true");
-      vazio.innerHTML = '<span></span><span class="evo__reticencias">••••</span>';
-      linhas.appendChild(vazio);
+      elementos = {};
+      separador = document.createElement("div");
+      separador.className = "evo__linha evo__linha--vazio";
+      separador.setAttribute("aria-hidden", "true");
+      separador.innerHTML = '<span></span><span class="evo__reticencias">••••</span>';
+      linhas.appendChild(separador);
+    }
 
-      var nos = document.createElement("div");
-      nos.className = "evo__linha evo__linha--nos";
-      nos.innerHTML = '<span class="evo__pos"></span><span class="evo__v"></span>'
-        + '<span class="evo__clube">CPACC</span><span class="evo__pista">'
-        + '<span class="evo__barra"></span><span class="evo__valor"></span></span>';
-      linhas.appendChild(nos);
-      slots.push(nos);
+    function desenharLinhas(e, ant) {
+      var h = alturaLinha();
+      var maximo = e.top[0][1];
+      var presentes = {};
+
+      e.top.forEach(function (c, k) {
+        presentes[c[0]] = { lugar: k + 1, pts: c[1], slot: k, nos: false };
+      });
+      // Enquanto o clube estiver fora do top 10, vai numa linha à parte, por
+      // baixo das reticências. Se um dia entrar, aparece no lugar que é dele.
+      if (e.pos > 10) presentes.CPACC = { lugar: e.pos, pts: e.pts, slot: 10, nos: true };
+
+      linhas.style.height = (10 * h + 18 + h) + "px";
+      separador.style.transform = "translateY(" + (10 * h) + "px)";
+
+      Object.keys(presentes).forEach(function (nome) {
+        var d = presentes[nome];
+        var l = elementos[nome];
+        if (!l) {
+          l = criarLinha(nome);
+          l.style.opacity = "0";
+          l.style.transform = "translateY(" + (deslocamento(d.slot, h) + h) + "px)";
+          linhas.appendChild(l);
+          elementos[nome] = l;
+          void l.offsetWidth;   // força o estado inicial antes de animar
+        }
+        l.classList.toggle("evo__linha--nos", d.nos || nome === "CPACC");
+        l.setAttribute("data-slot", d.slot);
+        $(".evo__pos", l).textContent = d.slot < 10 ? (d.lugar < 10 ? "0" : "") + d.lugar : String(d.lugar);
+        $(".evo__v", l).innerHTML = variacao(ant, nome, d.lugar);
+        $(".evo__valor", l).textContent = num(d.pts);
+        $(".evo__barra", l).style.width = (d.pts / maximo * 100) + "%";
+        l.style.opacity = "1";
+        l.style.transform = "translateY(" + deslocamento(d.slot, h) + "px)";
+      });
+
+      Object.keys(elementos).forEach(function (nome) {
+        if (presentes[nome]) return;
+        var l = elementos[nome];
+        delete elementos[nome];
+        var slot = parseInt(l.getAttribute("data-slot"), 10) || 0;
+        l.style.opacity = "0";
+        l.style.transform = "translateY(" + (deslocamento(slot, h) + h * 0.8) + "px)";
+        window.setTimeout(function () {
+          if (l.parentNode) l.parentNode.removeChild(l);
+        }, 950);
+      });
     }
 
     function mostrar(i) {
@@ -815,27 +867,13 @@
       var e = EPOCAS[i];
       var ant = anteriores(i);
       var antE = i > 0 ? EPOCAS[i - 1] : null;
-      var maximo = e.top[0][1];
 
       $$(".evo__ano", raiz).forEach(function (b, j) {
         b.setAttribute("aria-selected", String(j === i));
         b.tabIndex = j === i ? 0 : -1;
       });
 
-      e.top.forEach(function (c, k) {
-        var l = slots[k];
-        $(".evo__pos", l).textContent = (k + 1 < 10 ? "0" : "") + (k + 1);
-        $(".evo__v", l).innerHTML = variacao(ant, c[0], k + 1);
-        $(".evo__clube", l).textContent = c[0];
-        $(".evo__valor", l).textContent = num(c[1]);
-        $(".evo__barra", l).style.width = (c[1] / maximo * 100) + "%";
-      });
-
-      var nos = slots[10];
-      $(".evo__pos", nos).textContent = String(e.pos);
-      $(".evo__v", nos).innerHTML = variacao(ant, "CPACC", e.pos);
-      $(".evo__valor", nos).textContent = num(e.pts);
-      $(".evo__barra", nos).style.width = (e.pts / maximo * 100) + "%";
+      desenharLinhas(e, ant);
 
       $("[data-evo-pos]", raiz).innerHTML = e.pos + "<small>.º</small>";
       $("[data-evo-pts]", raiz).textContent = num(e.pts);
