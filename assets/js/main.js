@@ -784,9 +784,11 @@
           + variacao(i)
           + '<span class="evo__pista"><span class="evo__barra"></span>'
           + '<span class="evo__valor">' + num(e.pts) + "</span></span>";
-        linhas.appendChild(l);
         linhasEl.push(l);
       });
+      // A época mais recente fica em cima: lê-se primeiro o lugar de agora
+      // e desce-se até ao ponto de partida.
+      for (var k = linhasEl.length - 1; k >= 0; k--) linhas.appendChild(linhasEl[k]);
       // largura só depois de pintar, para a transição ter de onde partir
       requestAnimationFrame(function () {
         EPOCAS.forEach(function (e, i) {
@@ -980,6 +982,110 @@
   }, { passive: true });
 
   /* ------------------------------------------------------------------
+     13. Céu de pó dourado
+     Pontos a cair devagar e a cintilar atrás da secção, no mesmo tom
+     dourado do resto da página. Decorativo: não arranca com
+     prefers-reduced-motion e pára quando a secção sai do ecrã.
+     ------------------------------------------------------------------ */
+  function initCeu() {
+    $$("[data-ceu]").forEach(function (canvas) {
+      if (reduceMotion) return;
+      var secao = canvas.parentElement;
+      var ctx = canvas.getContext && canvas.getContext("2d");
+      if (!ctx) return;
+
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var l = 0, a = 0, pontos = [], raf = null, t = 0;
+
+      // Densidade pela área, com teto para não pesar em ecrãs grandes.
+      function semear() {
+        var n = Math.min(260, Math.round((l * a) / 5200));
+        pontos = [];
+        for (var i = 0; i < n; i++) {
+          pontos.push({
+            x: Math.random() * l,
+            y: Math.random() * a,
+            r: 0.5 + Math.random() * 1.5,
+            vy: 4 + Math.random() * 14,          // px por segundo
+            deriva: (Math.random() - 0.5) * 6,   // oscilação lateral
+            fase: Math.random() * Math.PI * 2,
+            ritmo: 0.6 + Math.random() * 1.8,    // velocidade do cintilar
+            base: 0.22 + Math.random() * 0.5
+          });
+        }
+      }
+
+      function medir() {
+        var r = canvas.getBoundingClientRect();
+        l = r.width; a = r.height;
+        canvas.width = Math.round(l * dpr);
+        canvas.height = Math.round(a * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        semear();
+      }
+
+      var anterior = 0;
+      function pintar(agora) {
+        var dt = anterior ? Math.min((agora - anterior) / 1000, 0.05) : 0.016;
+        anterior = agora;
+        t += dt;
+        ctx.clearRect(0, 0, l, a);
+        for (var i = 0; i < pontos.length; i++) {
+          var p = pontos[i];
+          p.y += p.vy * dt;
+          if (p.y - p.r > a) { p.y = -p.r; p.x = Math.random() * l; }
+          var x = p.x + Math.sin(t * 0.5 + p.fase) * p.deriva;
+          var o = p.base * (0.45 + 0.55 * Math.sin(t * p.ritmo + p.fase));
+          if (o <= 0.01) continue;
+          ctx.beginPath();
+          ctx.arc(x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(227, 197, 103, " + o.toFixed(3) + ")";
+          ctx.fill();
+          // Halo só nos maiores, para o brilho não custar a cada ponto.
+          if (p.r > 1.4) {
+            ctx.beginPath();
+            ctx.arc(x, p.y, p.r * 3.2, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(201, 162, 39, " + (o * 0.12).toFixed(3) + ")";
+            ctx.fill();
+          }
+        }
+        raf = requestAnimationFrame(pintar);
+      }
+
+      function arrancar() {
+        if (raf) return;
+        anterior = 0;
+        raf = requestAnimationFrame(pintar);
+      }
+      function parar() {
+        if (raf) cancelAnimationFrame(raf);
+        raf = null;
+      }
+
+      medir();
+      canvas.classList.add("is-live");
+
+      var redim = null;
+      window.addEventListener("resize", function () {
+        clearTimeout(redim);
+        redim = setTimeout(medir, 200);
+      }, { passive: true });
+
+      document.addEventListener("visibilitychange", function () {
+        document.hidden ? parar() : arrancar();
+      });
+
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (entradas) {
+          entradas.forEach(function (en) { en.isIntersecting ? arrancar() : parar(); });
+        }, { threshold: 0 }).observe(secao);
+      } else {
+        arrancar();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------
      Arranque
      ------------------------------------------------------------------ */
   function init() {
@@ -999,6 +1105,7 @@
     initForm();
     initYear();
     initEvolucao();
+    initCeu();
   }
 
   if (document.readyState === "loading") {

@@ -1926,6 +1926,18 @@ p { text-wrap: pretty; }
    Painel com o percurso do clube, época a época: indicadores da época
    escolhida, barras da pontuação e a trajetória das quatro épocas.
    -------------------------------------------------------------------------- */
+/* Céu de pó dourado: pontos a cair devagar e a cintilar, atrás do conteúdo.
+   O canvas é decorativo e só arranca se o visitante não pedir menos movimento. */
+.section--ceu { position: relative; overflow: hidden; isolation: isolate; }
+.section--ceu > .wrap { position: relative; z-index: 1; }
+.ceu {
+  position: absolute; inset: 0; z-index: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  opacity: 0; transition: opacity 1.4s var(--ease-soft);
+}
+.ceu.is-live { opacity: 1; }
+
 .evo { display: grid; gap: clamp(1.25rem, 3vw, 1.75rem); }
 
 .evo__bar-topo { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
