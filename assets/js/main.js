@@ -717,6 +717,14 @@
   /* ------------------------------------------------------------------
      11. Ano corrente no rodapé
      ------------------------------------------------------------------ */
+  // Avisos com prazo: data-ate="2027-01-04" mostra-se até ao fim desse dia.
+  function initAvisos() {
+    $$("[data-ate]").forEach(function (el) {
+      var fim = new Date(el.getAttribute("data-ate") + "T23:59:59");
+      if (new Date() > fim) el.parentNode.removeChild(el);
+    });
+  }
+
   function initYear() {
     $$("[data-year]").forEach(function (el) {
       el.textContent = String(new Date().getFullYear());
@@ -1131,6 +1139,7 @@
     initHeroVideo();
     initForm();
     initYear();
+    initAvisos();
     initEvolucao();
     initCeu();
   }

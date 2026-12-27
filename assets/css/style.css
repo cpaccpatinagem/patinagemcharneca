@@ -552,6 +552,9 @@ p { text-wrap: pretty; }
   width: min(100% - 2.5rem, var(--wrap));
   margin-inline: auto;
   padding-block: clamp(3.5rem, 9vh, 7rem);
+  /* Num ecrã baixo o conteúdo enche o hero: o topo não pode ir parar
+     debaixo do cabeçalho. */
+  padding-top: max(clamp(3.5rem, 9vh, 7rem), calc(var(--header-h) + 1.25rem));
   will-change: transform, opacity;
 }
 
@@ -1426,6 +1429,13 @@ p { text-wrap: pretty; }
 .gallery__item--wide { grid-column: span 2; aspect-ratio: 2 / 1; }
 .gallery__item img { width: 100%; height: 100%; object-fit: cover; transition: transform 1000ms var(--ease-out), filter 700ms; filter: saturate(0.8) brightness(0.85); }
 .gallery__item:hover img { transform: scale(1.07); filter: saturate(1) brightness(1); }
+/* Fotos de um evento do clube: duas lado a lado, uma por linha no telemóvel. */
+.festa { display: grid; gap: 0.75rem; }
+@media (min-width: 760px) { .festa { grid-template-columns: repeat(2, 1fr); } }
+.festa .gallery__item { aspect-ratio: 16 / 9; }
+/* São fotos de espetáculo, já escuras: sem o filtro da galeria. */
+.festa .gallery__item img { filter: none; }
+
 .gallery__ph {
   position: absolute; inset: 0;
   display: grid; place-items: center;
@@ -1654,6 +1664,27 @@ p { text-wrap: pretty; }
   border-radius: 100px;
   color: var(--c-gold-400);
 }
+
+/* Aviso com prazo (férias, pausas). O data-ate no HTML diz o último dia em
+   que se mostra; o JavaScript retira-o depois disso. */
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: fit-content;
+  max-width: 62ch;
+  margin-bottom: var(--sp-4);
+  padding: 0.8rem 1.15rem;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--c-paper);
+  background: var(--c-ink-700);
+  border: 1px solid var(--c-gold-600);
+  border-radius: var(--radius-lg);
+}
+.aviso strong { color: var(--c-gold-400); font-weight: 600; }
+.aviso__icone { flex: none; margin-top: 0.15em; color: var(--c-gold-400); }
+.aviso--pagina { margin: var(--sp-4) 0 0; }
 
 .map-frame {
   border-radius: var(--radius-lg);

@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Manrope:wght@300;500;700;800&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=42">
+<link rel="stylesheet" href="assets/css/style.css?v=43">
 
 <!-- Dados estruturados: é isto que faz o Google e os assistentes de IA
      perceberem que somos um clube desportivo em Almada. -->
@@ -165,6 +165,11 @@
   <div class="hero__veil" aria-hidden="true"></div>
 
   <div class="hero__content" data-hero-content>
+    <!-- Aviso de férias. Sai sozinho a seguir ao dia em data-ate (main.js). -->
+    <p class="aviso hero__fade-in" data-ate="2027-01-04" style="--d:0.1s">
+      <svg class="aviso__icone" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.4 10.4 6.8 9.5 5.9 6.1M20.6 13.6l-3.4.9.9 3.4M20.6 10.4l-3.4-.9.9-3.4M3.4 13.6l3.4.9-.9 3.4"/></svg>
+      <span><strong>Boas festas e um feliz 2027.</strong> O clube está de férias e a atividade recomeça a 4 de janeiro.</span>
+    </p>
     <p class="eyebrow hero__fade-in" style="--d:0.15s">Charneca de Caparica (Almada)</p>
 
     <h1 class="hero__title">
@@ -288,6 +293,30 @@
       </div>
       <div class="stat__num"><span data-count="15" data-prefix="+" data-suffix="">+15</span></div>
       <div class="stat__label">Presenças em Europeus e Mundiais</div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== FESTA DE NATAL ====================== -->
+<section class="section section--alt" id="festa-de-natal">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow" data-reveal>Aconteceu no clube</p>
+      <h2 data-reveal style="--reveal-delay:80ms">Festa de Natal de 2026</h2>
+      <p class="lead" data-reveal style="--reveal-delay:160ms">
+        A festa de Natal já se realizou. Cozinheiros, ratos e legumes de patins
+        encheram o pavilhão, com as famílias na bancada. No fim houve diplomas
+        para os atletas e a visita do Pai Natal.
+      </p>
+    </div>
+
+    <div class="festa" data-stagger="110">
+      <div class="gallery__item" data-reveal="scale">
+        <img src="assets/img/natal-2026/atletas-em-pista.jpg" alt="Atletas em fila na pista, vestidos de legumes, cozinheiros e ratos, de braços no ar" width="1600" height="900" loading="lazy" decoding="async">
+      </div>
+      <div class="gallery__item" data-reveal="scale">
+        <img src="assets/img/natal-2026/pai-natal.jpg" alt="Pai Natal com um saco vermelho junto aos atletas sentados na pista" width="1600" height="900" loading="lazy" decoding="async">
+      </div>
     </div>
   </div>
 </section>
@@ -870,6 +899,6 @@
   </div>
 </div>
 
-<script src="assets/js/main.js?v=42" defer></script>
+<script src="assets/js/main.js?v=43" defer></script>
 </body>
 </html>

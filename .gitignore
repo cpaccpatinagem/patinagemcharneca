@@ -16,6 +16,9 @@ node_modules/
 # se lembrar de a acrescentar aqui.
 assets/img/*/_originais/
 
+# Fotos em bruto da festa de Natal (8 GB). As do site estão em natal-2026/.
+assets/img/festa de natal/
+
 # Vídeo em bruto do telemóvel: são crianças em treino, com GPS e data no
 # ficheiro, e centenas de MB. Nunca vai para o repositório público. O vídeo do
 # hero, quando existir, entra já cortado e comprimido em assets/video/.
