@@ -1429,9 +1429,21 @@ p { text-wrap: pretty; }
 .gallery__item--wide { grid-column: span 2; aspect-ratio: 2 / 1; }
 .gallery__item img { width: 100%; height: 100%; object-fit: cover; transition: transform 1000ms var(--ease-out), filter 700ms; filter: saturate(0.8) brightness(0.85); }
 .gallery__item:hover img { transform: scale(1.07); filter: saturate(1) brightness(1); }
-/* Fotos de um evento do clube: duas lado a lado, uma por linha no telemóvel. */
-.festa { display: grid; gap: 0.75rem; }
-@media (min-width: 760px) { .festa { grid-template-columns: repeat(2, 1fr); } }
+/* Fotos de um evento do clube, com legenda: a festa numa linha de três, os
+   discursos numa de quatro. No telemóvel, uma por linha. */
+.festa { display: grid; gap: 1.5rem 0.75rem; }
+.festa + .festa { margin-top: 1.5rem; }
+@media (min-width: 620px) { .festa--quatro { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 760px) { .festa--tres { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1000px) { .festa--quatro { grid-template-columns: repeat(4, 1fr); } }
+.festa__foto { margin: 0; }
+.festa__foto figcaption {
+  margin-top: 0.7rem;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  color: var(--c-paper-dim);
+}
+.festa__foto strong { display: block; color: var(--c-gold-400); font-weight: 600; }
 .festa .gallery__item { aspect-ratio: 16 / 9; }
 /* São fotos de espetáculo, já escuras: sem o filtro da galeria. */
 .festa .gallery__item img { filter: none; }
