@@ -1120,6 +1120,129 @@
     }
   }
 
+
+  /* ------------------------------------------------------------------
+     Neve de Natal
+     Camada fixa sobre a página toda, só dentro da quadra. Um canvas, uma
+     volta por frame, nada a ouvir o scroll: a neve não depende da posição
+     da página, por isso cai na mesma enquanto se lê.
+     ------------------------------------------------------------------ */
+  function initNeve() {
+    // A janela da quadra: dezembro inteiro e os primeiros dias de janeiro,
+    // até ao dia de Reis. Fora disto a neve não existe - é o que evita
+    // acordar em março com flocos no site.
+    var hoje = new Date();
+    var mes = hoje.getMonth() + 1, dia = hoje.getDate();
+    var naQuadra = (mes === 12) || (mes === 1 && dia <= 6);
+    if (!naQuadra) return;
+
+    if (reduceMotion) return;
+
+    var el = document.createElement("canvas");
+    el.className = "neve";
+    el.setAttribute("aria-hidden", "true");
+    var ctx = el.getContext && el.getContext("2d");
+    if (!ctx) return;
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var l = 0, a = 0, flocos = [], raf = null, anterior = 0, t = 0;
+
+    function semear() {
+      // Um floco por cada 13 000 px² de ecrã, com tecto. Num portátil dá
+      // cerca de 70; num telemóvel, perto de 25, que é o que se quer: no
+      // ecrã pequeno a mesma quantidade lê-se como uma tempestade.
+      var n = Math.max(14, Math.min(90, Math.round((l * a) / 13000)));
+      flocos = [];
+      for (var i = 0; i < n; i++) {
+        flocos.push(novo(Math.random() * a));
+      }
+    }
+
+    function novo(y) {
+      // A profundidade comanda tudo: um floco mais próximo é maior, cai mais
+      // depressa e vê-se melhor. É o que dá o volume à queda.
+      var p = Math.random();
+      return {
+        x: Math.random() * l,
+        y: y,
+        r: 0.8 + p * 1.9,
+        vy: 16 + p * 32,                     // px por segundo
+        deriva: 8 + Math.random() * 22,      // amplitude do baloiço lateral
+        fase: Math.random() * Math.PI * 2,
+        ritmo: 0.25 + Math.random() * 0.5,   // velocidade do baloiço
+        opacidade: 0.3 + p * 0.45
+      };
+    }
+
+    function medir() {
+      l = window.innerWidth;
+      a = window.innerHeight;
+      el.width = Math.round(l * dpr);
+      el.height = Math.round(a * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      semear();
+    }
+
+    function pintar(agora) {
+      var dt = anterior ? Math.min((agora - anterior) / 1000, 0.05) : 0.016;
+      anterior = agora;
+      t += dt;
+
+      // Vento comum a todos, muito lento. Sem ele a queda fica simétrica e
+      // o olho dá por isso ao fim de poucos segundos.
+      var vento = Math.sin(t * 0.18) * 12 + Math.sin(t * 0.07) * 8;
+
+      ctx.clearRect(0, 0, l, a);
+      for (var i = 0; i < flocos.length; i++) {
+        var f = flocos[i];
+        f.y += f.vy * dt;
+        f.x += vento * dt * (f.r / 2.2);
+        if (f.y - f.r > a) { flocos[i] = novo(-4 - Math.random() * 40); continue; }
+        if (f.x < -40) { f.x = l + 20; } else if (f.x > l + 40) { f.x = -20; }
+
+        var x = f.x + Math.sin(t * f.ritmo + f.fase) * f.deriva;
+        ctx.beginPath();
+        ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 255, 255, " + f.opacidade.toFixed(3) + ")";
+        ctx.fill();
+        // Halo só nos da frente, para o floco não ficar um disco recortado.
+        if (f.r > 2) {
+          ctx.beginPath();
+          ctx.arc(x, f.y, f.r * 2.6, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255, 255, 255, " + (f.opacidade * 0.1).toFixed(3) + ")";
+          ctx.fill();
+        }
+      }
+      raf = requestAnimationFrame(pintar);
+    }
+
+    function arrancar() {
+      if (raf || document.hidden) return;
+      anterior = 0;
+      raf = requestAnimationFrame(pintar);
+    }
+    function parar() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = null;
+    }
+
+    document.body.appendChild(el);
+    medir();
+    arrancar();
+    // Entra a desvanecer, senão aparece uma queda já a meio.
+    requestAnimationFrame(function () { el.classList.add("is-live"); });
+
+    var redim = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(redim);
+      redim = setTimeout(medir, 200);
+    }, { passive: true });
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { parar(); } else { arrancar(); }
+    });
+  }
+
   /* ------------------------------------------------------------------
      Arranque
      ------------------------------------------------------------------ */
@@ -1142,6 +1265,7 @@
     initAvisos();
     initEvolucao();
     initCeu();
+    initNeve();
   }
 
   if (document.readyState === "loading") {

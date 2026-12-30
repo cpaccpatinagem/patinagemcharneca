@@ -203,6 +203,12 @@ um "Tens" na privacidade e o placeholder "O teu nome" no formulário.
 
 Por fazer:
 
+- **Neve de Natal.** Ligada a 2026-12-30. É sazonal por código: o `initNeve()`
+  do `main.js` só cria o canvas em dezembro e até 6 de janeiro, por isso
+  desaparece sozinha a 7 de janeiro e volta a 1 de dezembro. Para mudar a
+  janela, ou para a tirar de vez, mexe-se nessa função - não há interruptor
+  no HTML. Quem pede menos movimento nunca a vê.
+
 - **José Quintela.** A foto já está (2026-11-07): o bloco passou de `.tribute`
   a `.figure-aside`, como o da Cátia. Falta o vídeo da homenagem que lhe foi
   feita em julho de 2024. Lembrá-lo quando ele voltar ao assunto.

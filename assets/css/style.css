@@ -1965,6 +1965,27 @@ p { text-wrap: pretty; }
 }
 
 /* --------------------------------------------------------------------------
+   17c. NEVE DE NATAL
+   Camada sazonal, por cima de tudo e sem apanhar cliques, como o grão.
+   O canvas é criado pelo JS - ver "initNeve" no main.js -, que só o põe
+   dentro da quadra e nunca a quem pediu menos movimento. Mexer na janela
+   de datas faz-se lá, numa constante, não aqui.
+   -------------------------------------------------------------------------- */
+.neve {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Logo abaixo do grão (9999), que também é decorativo. Acima do resto para
+     os flocos passarem à frente das fotografias, como neve verdadeira. */
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 2s var(--ease-soft);
+}
+.neve.is-live { opacity: 1; }
+
+/* --------------------------------------------------------------------------
    18. EVOLUÇÃO NA TAÇA DE PORTUGAL
    Painel com o percurso do clube, época a época: indicadores da época
    escolhida, barras da pontuação e a trajetória das quatro épocas.
@@ -2144,4 +2165,7 @@ p { text-wrap: pretty; }
   .menu { transition: none; }
   /* A cortina é movimento puro: para quem o desativou, não existe de todo. */
   .cortina { display: none !important; }
+  /* A neve também. O JS nem chega a criar o canvas; isto é a rede de
+     segurança para quem muda a preferência com a página já aberta. */
+  .neve { display: none !important; }
 }
