@@ -43,8 +43,12 @@ ROSTOS = {
     "beatriz-maia":      (104,  380,  288),
     "ines-pelica":       (88,   390,  300, 0.442),
     "silvia-almeida":    (45,   240,  222),
-    # Medida na corporate 6000x4000, que voltou ao site a 2026-12-30.
-    "francisco-quintela": (615, 1680, 3150),
+    # Fotografia de estúdio com o polo, de 2026-12-30. As medidas são no
+    # ficheiro de _originais, que leva 90 px de fundo acrescentados no topo:
+    # no original a cabeça começa ao y=26 e não sobrava folga nenhuma.
+    # O 0.48 é para a cabeça ficar à escala das outras: nesta pose ele está
+    # mais recuado, e com os 0.40 de regra lia-se mais pequeno do que os restantes.
+    "francisco-quintela": (116, 408, 560, 0.48),
     "catarina-branco":   (31,   500,  969),
     "madalena-bonito":   (62,   445,  280),
     "catia-mendonca":    (98,   378,  288),

@@ -215,6 +215,13 @@ Por fazer:
 - **Foto da página inicial.** A que está ao lado de "Uma formação que vai além
   da técnica" é um plano largo do pavilhão; o Francisco acha-a vazia e quer um
   momento de alegria. Vai mandar uma foto do Halloween de 2025.
+- **Retrato do Francisco.** A 2026-12-30 passou a ser fotografia de estúdio
+  verdadeira, com o polo do clube e o logótipo bem escrito. Antes era um
+  retrato gerado, que ele achava com ar de foto de cartão de estudante. O
+  original leva 90 px de fundo acrescentados no topo (a cabeça começava ao
+  y=26) e a cabeça usa 0.48 em vez dos 0.40 de regra, porque nesta pose está
+  mais recuado. Fica como exemplo do que se quer para os outros retratos.
+
 - **Logótipo do polo nos retratos gerados.** A Sílvia, a Inês e a Beatriz têm
   retratos com o polo vestido por edição de imagem. O logótipo saiu mal escrito
   em todos ("CLUB PATTINAGE ARTISTIQUE / CHARENCE DE CAPARNCA" e variantes) e o
