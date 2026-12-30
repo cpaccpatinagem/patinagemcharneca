@@ -43,6 +43,7 @@ ROSTOS = {
     "beatriz-maia":      (104,  380,  288),
     "ines-pelica":       (88,   390,  300, 0.442),
     "silvia-almeida":    (45,   240,  222),
+    # Medida na corporate 6000x4000, que voltou ao site a 2026-12-30.
     "francisco-quintela": (615, 1680, 3150),
     "catarina-branco":   (31,   500,  969),
     "madalena-bonito":   (62,   445,  280),
