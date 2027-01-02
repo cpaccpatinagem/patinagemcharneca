@@ -125,7 +125,7 @@ reload. Não usar outros servidores.
 ### Ficheiros
 
 ```
-index.html clube.html horarios.html pre-inscricao.html faq.html
+index.html clube.html competicao.html horarios.html pre-inscricao.html faq.html
 contactos.html privacidade.html
 assets/css/style.css    design system + estilos globais (1 ficheiro)
 assets/js/main.js       animações, menu, acordeão, formulário (1 ficheiro)
@@ -145,12 +145,12 @@ Paleta: azul-noite (`--c-ink-*`) com dourado (`--c-gold-*`) sobre papel
 
 ### Cache busting
 
-Os assets são referenciados com `?v=N` (atualmente `?v=46`). **Sempre que
+Os assets são referenciados com `?v=N` (atualmente `?v=47`). **Sempre que
 alterares `style.css` ou `main.js`, incrementa o `v` em todas as páginas**, senão
 os visitantes ficam com a versão antiga.
 
 ```bash
-sed -i '' 's/?v=46/?v=47/g' *.html
+sed -i '' 's/?v=47/?v=48/g' *.html
 ```
 
 ### Acessibilidade (não negociável)
@@ -252,6 +252,12 @@ Por fazer:
   confirmadas e logótipos autorizados. O texto antigo está no histórico do git.
 - **Mensalidades.** O Francisco não quer preços no site (2027-01-02). Não
   voltar a propor.
+
+- **Página de Competição.** Criada a 2027-01-02. Só leva lugares oficiais da
+  Federação ou confirmados pelo Francisco, por escalão e sem nomes. Faltam três
+  primeiros lugares distritais em Solo Dance (Juniores e Seniores femininos em
+  2025, Juniores femininos em 2026), que na plataforma só se deduzem da
+  pontuação: entram quando ele os confirmar.
 
 Feito a 2026-11-07: **Taça de Portugal** é de **2014**, não de 2013 como o site
 dizia. O Francisco corrigiu e mandou a fotografia da entrega, que está agora no

@@ -386,8 +386,11 @@ p { text-wrap: pretty; }
 
 /* Navegação */
 .nav { display: flex; align-items: center; gap: clamp(1rem, 2.4vw, 2.1rem); }
+/* Com o botão do cabeçalho à vista e cinco ligações, o espaço é justo. */
+@media (min-width: 1080px) and (max-width: 1239px) { .nav { gap: 1rem; } }
 .nav__link {
   position: relative;
+  white-space: nowrap;
   font-size: 0.85rem;
   font-weight: 400;
   letter-spacing: 0.06em;
@@ -2148,6 +2151,36 @@ p { text-wrap: pretty; }
 }
 .evo__grafico svg { width: 100%; height: auto; }
 .evo__fonte { margin: 0; }
+
+/* Resultados por época, na página de Competição. */
+.epoca {
+  display: grid;
+  gap: var(--sp-3);
+  padding-block: var(--sp-4);
+  border-top: 1px solid var(--c-hairline-soft);
+}
+.epoca__ano { color: var(--c-gold-400); font-variant-numeric: tabular-nums; }
+.epoca__provas { display: grid; gap: var(--sp-4); }
+.prova__data { font-size: var(--fs-small); color: var(--c-paper-dim); }
+.prova__nome { font-size: 1.1rem; margin-block: 0.25rem 0.75rem; }
+.prova__lugares { list-style: none; padding: 0; }
+.prova__lugares li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3rem 7.5rem;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding-block: 0.6rem;
+  border-top: 1px solid var(--c-hairline-soft);
+  color: var(--c-paper-dim);
+}
+.prova__lugares strong { text-align: right; font-weight: 500; color: var(--c-paper); font-variant-numeric: tabular-nums; }
+.prova__lugares .is-podio strong { color: var(--c-gold-400); font-weight: 700; }
+.prova__lugares small { font-size: var(--fs-small); }
+@media (min-width: 900px) {
+  .epoca { grid-template-columns: 10rem minmax(0, 1fr); }
+  .epoca__provas { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-5); }
+}
+
 
 @media (max-width: 640px) {
   .evo__kpis { grid-template-columns: repeat(2, 1fr); }

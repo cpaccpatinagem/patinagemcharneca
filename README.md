@@ -43,6 +43,7 @@ absolutos e o `fetch` comportam-se de forma diferente — usa `npm run dev`.
 patinagem-charneca/
 ├── index.html            Home (vídeo hero, prova social, horários, FAQ, formulário)
 ├── clube.html            História, valores, equipa técnica, pavilhão
+├── competicao.html       Resultados por época, evolução na Taça de Portugal
 ├── horarios.html         Grelha completa: Iniciação, Formação, Competição
 ├── pre-inscricao.html    Página dedicada com o formulário
 ├── faq.html              12 perguntas frequentes (com dados estruturados FAQPage)

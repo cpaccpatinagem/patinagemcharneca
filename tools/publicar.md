@@ -13,6 +13,7 @@ O que sobra para uma pessoa fazer: ler o rascunho, escolher uma foto, publicar.
 | | |
 |---|---|
 | Bloco no site | secção `#atualizacoes` no `index.html`, três entradas |
+| Resultados de referência | página `competicao.html`, secção `#resultados`, por época |
 | Link de cada entrada | só a publicação do clube no Instagram, nunca a Federação |
 | Instagram do clube | <https://www.instagram.com/patinagemcharneca> |
 | Resultados das provas | `node tools/provas-cpacc.mjs` |

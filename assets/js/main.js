@@ -1244,6 +1244,22 @@
   }
 
   /* ------------------------------------------------------------------
+     Chegar de outra página a uma secção (/competicao#taca-de-portugal)
+     O deslizar suave perde-se enquanto a página monta e ficava-se no topo.
+     Aqui salta-se direto à secção, e só se ninguém tiver descido entretanto.
+     ------------------------------------------------------------------ */
+  function initAncora() {
+    if (location.hash.length < 2) return;
+    var alvo = document.getElementById(location.hash.slice(1));
+    if (!alvo) return;
+    function saltar() {
+      if (window.scrollY < 5) alvo.scrollIntoView({ behavior: "instant", block: "start" });
+    }
+    if (document.readyState === "complete") saltar();
+    else window.addEventListener("load", saltar, { once: true });
+  }
+
+  /* ------------------------------------------------------------------
      Arranque
      ------------------------------------------------------------------ */
   function init() {
@@ -1266,6 +1282,7 @@
     initEvolucao();
     initCeu();
     initNeve();
+    initAncora();
   }
 
   if (document.readyState === "loading") {
