@@ -4,6 +4,10 @@
   "cleanUrls": true,
   "trailingSlash": false,
 
+  "redirects": [
+    { "source": "/competicao", "destination": "/clube", "permanent": false }
+  ],
+
   "headers": [
     {
       "source": "/(.*)",
