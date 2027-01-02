@@ -84,7 +84,7 @@ Procura por `PREENCHER`, `SUBSTITUIR` e pelos blocos com a classe `todo-note`
 | `index.html` (JSON-LD) | Morada, telefone e redes no bloco de dados estruturados |
 | `apoiar.html` | Valores dos patamares de patrocínio e confirmação das contrapartidas |
 | `apoiar.html` | Contribuinte e dados de transferência, se forem para aparecer |
-| `apoiar.html` | Logótipos de quem já apoia; enquanto não houver, esconder a secção |
+| `apoiar.html` | Logótipos de quem já apoia; a secção só volta quando houver |
 
 ### Logótipo
 
@@ -293,20 +293,21 @@ A página `/apoiar` existe para empresas da Charneca e do concelho, não para
 famílias. Por isso está no rodapé e não no menu principal: quem procura
 inscrever uma criança não deve tropeçar num pedido de dinheiro.
 
-Três patamares de patrocínio, com valores e contrapartidas por confirmar, mais
-uma secção para apoios que não são em dinheiro (material, transporte, serviços).
+Por agora explica para que serve o apoio e aceita propostas, em dinheiro ou não
+(material, transporte, serviços). Os três patamares de patrocínio saíram a
+2027-01-02, por estarem por preencher; o texto está no histórico do git.
 
-Antes de a divulgar, faltam três decisões que só o clube pode tomar:
+Antes de voltar a pôr os patamares, faltam três decisões que só o clube pode tomar:
 
-1. **Os valores de cada patamar.** Estão marcados com `PREENCHER`.
-2. **As contrapartidas.** As que lá estão são uma proposta de partida. O que
+1. **Os valores de cada patamar.**
+2. **As contrapartidas.** As que lá estavam eram uma proposta de partida. O que
    for prometido tem de poder cumprir-se em todas as épocas - prometer logótipo
    no equipamento obriga a mandar fazer equipamento.
 3. **O benefício fiscal.** Se os donativos a clubes sem fins lucrativos derem
    dedução à empresa, é o argumento mais forte da página e deve ficar escrito.
    Confirmar com quem trata da contabilidade antes de o afirmar.
 
-A secção "Quem já apoia" fica escondida enquanto não houver logótipos reais,
+A secção "Quem já apoia" fica fora da página enquanto não houver logótipos reais,
 com autorização de cada empresa. Uma página de apoios vazia diz o contrário do
 que se pretende.
 

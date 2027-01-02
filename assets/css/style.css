@@ -1521,12 +1521,27 @@ p { text-wrap: pretty; }
   color: var(--c-paper-dim);
   line-height: 1.4;
 }
+.cta-rapido__acoes { display: flex; align-items: stretch; gap: 0.75rem; }
 .cta-rapido .btn { flex: none; padding: 0.85em 1.7em; }
+.cta-rapido .btn--ghost { background: var(--c-ink-900); }
+
+/* Telemóvel: o WhatsApp fica só com o símbolo. O nome continua a existir para
+   leitores de ecrã, e o botão dourado mantém o espaço todo. */
+@media (max-width: 640px) {
+  .cta-rapido .btn--ghost { padding-inline: 1.1em; }
+  .cta-rapido__nome {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
 
 /* Ecrãs estreitos: o texto rouba o espaço ao botão, e o botão é o que conta. */
 @media (max-width: 420px) {
   .cta-rapido__texto { display: none; }
-  .cta-rapido .btn { width: 100%; }
+  .cta-rapido__acoes { width: 100%; }
+  .cta-rapido .btn--gold { flex: 1; }
 }
 
 /* Ecrãs largos: deixa de ser barra e fica só o botão, solto no canto. Uma

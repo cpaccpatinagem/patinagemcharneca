@@ -145,12 +145,12 @@ Paleta: azul-noite (`--c-ink-*`) com dourado (`--c-gold-*`) sobre papel
 
 ### Cache busting
 
-Os assets são referenciados com `?v=N` (atualmente `?v=44`). **Sempre que
+Os assets são referenciados com `?v=N` (atualmente `?v=46`). **Sempre que
 alterares `style.css` ou `main.js`, incrementa o `v` em todas as páginas**, senão
 os visitantes ficam com a versão antiga.
 
 ```bash
-sed -i '' 's/?v=44/?v=45/g' *.html
+sed -i '' 's/?v=46/?v=47/g' *.html
 ```
 
 ### Acessibilidade (não negociável)
@@ -240,11 +240,18 @@ Por fazer:
   visita nenhuma. Painel da Vercel -> projeto -> Analytics -> Enable. Escolher
   "Other" no seletor de framework: as instruções de Next.js mandam instalar um
   pacote npm, e isso não entra aqui.
-- **Perfil de Empresa no Google** - por criar. Para um clube local vale mais
-  do que qualquer página nova; é o que aparece no mapa em "patinagem Almada".
+- **Perfil de Empresa no Google** - já existe (visto a 2027-01-02, 4,5 estrelas
+  com 10 críticas). Falta cuidar dele: críticas novas, respostas e fotografias.
 - **Funil na folha das pré-inscrições** - correr `configurarFunil()` uma vez a
   partir do editor do Apps Script. Cria as colunas "Experimental feito?" e
   "Inscrito?" e a folha "Funil" com as contagens por mês.
+
+- **Patamares de patrocínio.** A 2027-01-02 saíram da `apoiar.html` os três
+  patamares, a secção "Quem já apoia" e a nota do contribuinte, porque estavam
+  publicados por preencher. Voltam quando houver valores, contrapartidas
+  confirmadas e logótipos autorizados. O texto antigo está no histórico do git.
+- **Mensalidades.** O Francisco não quer preços no site (2027-01-02). Não
+  voltar a propor.
 
 Feito a 2026-11-07: **Taça de Portugal** é de **2014**, não de 2013 como o site
 dizia. O Francisco corrigiu e mandou a fotografia da entrega, que está agora no
